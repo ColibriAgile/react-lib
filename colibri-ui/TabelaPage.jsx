@@ -24,6 +24,7 @@ export default function TabelaPage({
                                        onExport,
                                        vazio,
                                        estadoInicial,
+                                       aoDuploClique,
                                    }) {
     const {t} = useTranslation();
     const {promiseInProgress} = usePromiseTracker();
@@ -73,7 +74,8 @@ export default function TabelaPage({
                     )}
                 </div>
             </div>
-            <Tabela tabela={tabela} ariaLabel={title} vazio={vazio} carregando={promiseInProgress}/>
+            <Tabela tabela={tabela} ariaLabel={title} vazio={vazio} carregando={promiseInProgress}
+                    aoDuploClique={aoDuploClique}/>
         </div>
     );
 }

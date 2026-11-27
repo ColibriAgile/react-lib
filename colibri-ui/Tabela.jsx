@@ -154,8 +154,9 @@ function colunasEscondidas(colunas, largura) {
     return escondidas;
 }
 
+// Prop aoDuploClique(linhaOriginal): duplo clique na linha (fora de botões e links), como o onRowDblClick do DevExtreme.
 // Tabela já montada: recebe a instância de useTabela (o TabelaPage a usa também para contagem e exportação).
-export default function Tabela({tabela, ariaLabel, vazio, carregando = false, className}) {
+export default function Tabela({tabela, ariaLabel, vazio, carregando = false, className, aoDuploClique}) {
     const {t} = useTranslation();
     const raiz = useRef(null);
     const [largura, setLargura] = useState(0);
@@ -207,7 +208,10 @@ export default function Tabela({tabela, ariaLabel, vazio, carregando = false, cl
                 const aberta = temDetalhe && abertas.has(linha.id);
                 return (
                     <div key={linha.id} className="cm-table__item" role="row">
-                        <div className="cm-table__row">
+                        <div className="cm-table__row"
+                             onDoubleClick={aoDuploClique ? (e) => {
+                                 if (!e.target.closest("button, a, input")) aoDuploClique(linha.original);
+                             } : undefined}>
                             {linha.getVisibleCells().filter((celula) => !escondidas.has(celula.column.id)).map((celula) => (
                                 <span key={celula.id} role="cell"
                                       className={"cm-cell " + (celula.column.columnDef.meta?.classe ?? "")}>
