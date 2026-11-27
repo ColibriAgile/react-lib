@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from "react";
+import React, {Fragment, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {
     flexRender,
     getCoreRowModel,
@@ -23,6 +23,9 @@ import "./tabela.css";
 //   rotulo    (valor) => texto mostrado na lista do filtro de cabeçalho
 //   exportar  (linha) => valor gravado no Excel (padrão: o valor da coluna)
 //   oculta    true tira a coluna da exportação (ex.: coluna de ações)
+//   min       largura mínima em px para decidir o que cabe (padrão: o valor em px de `cols`, ou 100)
+//   ocultar   prioridade para sumir quando a largura não dá: a menor some primeiro e seu valor passa a aparecer no
+//             detalhe da linha, aberto pelo botão "…" no fim dela; sem o campo, a coluna nunca some
 
 const COLUNA_PADRAO = "minmax(0, 1fr)";
 
@@ -121,36 +124,124 @@ function Cabecalho({cabecalho}) {
     );
 }
 
+const FOLGA_TABELA = 28; // padding horizontal da linha (16 + 12)
+const ESPACO_COLUNAS = 16; // column-gap
+const COLUNA_DETALHE = 40; // botão "…"
+
+const larguraMinima = (coluna) => {
+    const meta = coluna.columnDef.meta ?? {};
+    if (meta.min !== undefined) return meta.min;
+    const px = /^([0-9]+(?:[.][0-9]+)?)px$/.exec(meta.cols ?? "");
+    return px ? parseFloat(px[1]) : 100;
+};
+
+// Colunas que não cabem em `largura`, na ordem de prioridade de `meta.ocultar` (a menor some primeiro).
+function colunasEscondidas(colunas, largura) {
+    const escondidas = new Set();
+    if (!largura) return escondidas;
+    const candidatas = colunas.filter((c) => c.columnDef.meta?.ocultar !== undefined)
+        .sort((a, b) => a.columnDef.meta.ocultar - b.columnDef.meta.ocultar);
+    const necessario = () => {
+        const visiveis = colunas.filter((c) => !escondidas.has(c.id));
+        const mais = escondidas.size ? 1 : 0;
+        const soma = visiveis.reduce((total, c) => total + larguraMinima(c), 0);
+        return soma + (visiveis.length + mais - 1) * ESPACO_COLUNAS + (mais ? COLUNA_DETALHE : 0) + FOLGA_TABELA;
+    };
+    for (const c of candidatas) {
+        if (necessario() <= largura) break;
+        escondidas.add(c.id);
+    }
+    return escondidas;
+}
+
 // Tabela já montada: recebe a instância de useTabela (o TabelaPage a usa também para contagem e exportação).
 export default function Tabela({tabela, ariaLabel, vazio, carregando = false, className}) {
     const {t} = useTranslation();
-    const colunas = tabela.getVisibleLeafColumns();
+    const raiz = useRef(null);
+    const [largura, setLargura] = useState(0);
+    const [abertas, setAbertas] = useState(() => new Set());
+
+    useLayoutEffect(() => {
+        const el = raiz.current;
+        if (!el) return undefined;
+        const medir = () => setLargura(el.clientWidth);
+        medir();
+        const observador = new ResizeObserver(medir);
+        observador.observe(el);
+        return () => observador.disconnect();
+    }, []);
+
+    const todas = tabela.getVisibleLeafColumns();
+    const escondidas = colunasEscondidas(todas, largura);
+    const colunas = todas.filter((c) => !escondidas.has(c.id));
+    const ocultas = todas.filter((c) => escondidas.has(c.id));
+    const temDetalhe = ocultas.length > 0;
     const linhas = tabela.getRowModel().rows;
-    const cols = colunas.map((c) => c.columnDef.meta?.cols ?? COLUNA_PADRAO).join(" ");
+    const cols = [
+        ...colunas.map((c) => c.columnDef.meta?.cols ?? COLUNA_PADRAO),
+        ...(temDetalhe ? [COLUNA_DETALHE + "px"] : []),
+    ].join(" ");
+    const alternar = (id) => setAbertas((atual) => {
+        const novo = new Set(atual);
+        if (!novo.delete(id)) novo.add(id);
+        return novo;
+    });
+    const tituloDe = (c) => (typeof c.columnDef.header === "string" ? c.columnDef.header : c.id);
+    const verMais = t("grid.ver-mais", {defaultValue: "Mostrar mais colunas"});
+
     return (
-        <div className={"cm-table cm-tabela" + (className ? " " + className : "")} role="table" aria-label={ariaLabel}
-             aria-busy={carregando || undefined} style={{"--cm-cols": cols}}>
+        <div ref={raiz} className={"cm-table cm-tabela" + (className ? " " + className : "")} role="table"
+             aria-label={ariaLabel} aria-busy={carregando || undefined} style={{"--cm-cols": cols}}>
             {tabela.getHeaderGroups().map((grupo) => (
                 <div key={grupo.id} className="cm-table__head cm-table__row" role="row">
-                    {grupo.headers.map((cab) => <Cabecalho key={cab.id} cabecalho={cab}/>)}
+                    {grupo.headers.filter((cab) => !escondidas.has(cab.column.id))
+                        .map((cab) => <Cabecalho key={cab.id} cabecalho={cab}/>)}
+                    {temDetalhe && <span role="columnheader" className="cm-cell" aria-label={verMais}/>}
                 </div>
             ))}
             {linhas.length === 0 ? (
                 <div className="cm-empty" role="status">
                     <span>{carregando ? "" : (vazio ?? t("grid.vazio", "Nada para mostrar."))}</span>
                 </div>
-            ) : linhas.map((linha) => (
-                <div key={linha.id} className="cm-table__item" role="row">
-                    <div className="cm-table__row">
-                        {linha.getVisibleCells().map((celula) => (
-                            <span key={celula.id} role="cell"
-                                  className={"cm-cell " + (celula.column.columnDef.meta?.classe ?? "")}>
-                                {flexRender(celula.column.columnDef.cell, celula.getContext())}
-                            </span>
-                        ))}
+            ) : linhas.map((linha) => {
+                const aberta = temDetalhe && abertas.has(linha.id);
+                return (
+                    <div key={linha.id} className="cm-table__item" role="row">
+                        <div className="cm-table__row">
+                            {linha.getVisibleCells().filter((celula) => !escondidas.has(celula.column.id)).map((celula) => (
+                                <span key={celula.id} role="cell"
+                                      className={"cm-cell " + (celula.column.columnDef.meta?.classe ?? "")}>
+                                    {flexRender(celula.column.columnDef.cell, celula.getContext())}
+                                </span>
+                            ))}
+                            {temDetalhe && (
+                                <span role="cell" className="cm-cell cm-cell--actions">
+                                    <button type="button" className={"cm-icon-btn" + (aberta ? " is-active" : "")}
+                                            title={verMais} aria-label={verMais} aria-expanded={aberta}
+                                            onClick={() => alternar(linha.id)}>
+                                        <i className="bi bi-three-dots" aria-hidden="true"/>
+                                    </button>
+                                </span>
+                            )}
+                        </div>
+                        {aberta && (
+                            <div className="cm-table__detail">
+                                <dl className="cm-tabela__detalhe">
+                                    {ocultas.map((c) => {
+                                        const celula = linha.getVisibleCells().find((x) => x.column.id === c.id);
+                                        return (
+                                            <Fragment key={c.id}>
+                                                <dt>{tituloDe(c)}</dt>
+                                                <dd>{flexRender(c.columnDef.cell, celula.getContext())}</dd>
+                                            </Fragment>
+                                        );
+                                    })}
+                                </dl>
+                            </div>
+                        )}
                     </div>
-                </div>
-            ))}
+                );
+            })}
         </div>
     );
 }

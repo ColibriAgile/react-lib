@@ -52,3 +52,15 @@
 }
 .cm-head__filter-item:hover { background: var(--cm-hover); }
 .cm-head__filter-item > span:first-of-type { flex: 1 1 auto; min-width: 0; }
+
+/* Detalhe da linha (botão "…"): pares título/valor das colunas que não couberam. */
+.cm-tabela__detalhe {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 6px 16px;
+    margin: 0;
+    align-items: center;
+}
+.cm-tabela__detalhe > dt { color: var(--cm-ink-2); font-size: 12px; font-weight: 600; }
+.cm-tabela__detalhe > dd { min-width: 0; margin: 0; font-size: 13px; }
+.cm-tabela .cm-icon-btn.is-active { color: var(--cm-accent-ink); background: var(--cm-accent-soft); }
