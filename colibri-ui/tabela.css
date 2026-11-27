@@ -1,0 +1,54 @@
+/* Tabela e TabelaPage (TanStack Table sobre o HTML .cm-table do kit). Só tokens --cm-*: vale nos dois temas. */
+
+/* Página de listagem: a barra fica fixa e a tabela ocupa o resto, rolando por dentro quando as linhas não cabem.
+   Poucas linhas: a superfície termina na última linha (flex: 0 1 auto). */
+.cm-grid-page > .cm-tabela-barra { flex: 0 0 auto; margin-bottom: 12px; }
+.cm-grid-page > .cm-tabela {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+.cm-tabela .cm-table__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+.cm-tabela .cm-cell--head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+.cm-tabela .cm-cell--head.cm-cell--end { justify-content: flex-end; }
+
+/* Filtro de cabeçalho: ícone discreto ao lado do título; aceso quando há valores marcados. */
+.cm-head__filter {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+    color: var(--cm-ink-3);
+}
+.cm-head__filter.is-active { color: var(--cm-accent-ink); }
+.cm-head__filter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 200px;
+    max-height: 320px;
+    padding: 8px;
+    overflow: auto;
+    color: var(--cm-ink);
+    background: var(--cm-surface);
+    font-size: 13px;
+}
+.cm-head__filter-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: var(--cm-radius-sm);
+    cursor: pointer;
+}
+.cm-head__filter-item:hover { background: var(--cm-hover); }
+.cm-head__filter-item > span:first-of-type { flex: 1 1 auto; min-width: 0; }
