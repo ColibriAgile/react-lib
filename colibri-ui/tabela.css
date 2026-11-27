@@ -64,3 +64,8 @@
 .cm-tabela__detalhe > dt { color: var(--cm-ink-2); font-size: 12px; font-weight: 600; }
 .cm-tabela__detalhe > dd { min-width: 0; margin: 0; font-size: 13px; }
 .cm-tabela .cm-icon-btn.is-active { color: var(--cm-accent-ink); background: var(--cm-accent-soft); }
+
+/* Caixa de seleção e tabela dentro do detalhe de outra: o cabeçalho da interna não gruda no topo da externa. */
+.cm-tabela .cm-cell--check { display: flex; align-items: center; }
+.cm-tabela .cm-table__detail .cm-tabela .cm-table__head { position: static; }
+.cm-head__filter-list > .cm-input { flex: 0 0 auto; margin-bottom: 4px; }

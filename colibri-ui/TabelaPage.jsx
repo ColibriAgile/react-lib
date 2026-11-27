@@ -75,7 +75,7 @@ export default function TabelaPage({
                 </div>
             </div>
             <Tabela tabela={tabela} ariaLabel={title} vazio={vazio} carregando={promiseInProgress}
-                    aoDuploClique={aoDuploClique}/>
+                    aoDuploClique={aoDuploClique} virtual/>
         </div>
     );
 }

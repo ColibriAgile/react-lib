@@ -8,6 +8,7 @@ import {
     getSortedRowModel,
     useReactTable,
 } from "@tanstack/react-table";
+import {useVirtualizer} from "@tanstack/react-virtual";
 import {Popover} from "@mui/material";
 import {useTranslation} from "react-i18next";
 import "./tabela.css";
@@ -33,6 +34,9 @@ const COLUNA_PADRAO = "minmax(0, 1fr)";
 const filtroPorLista = (linha, id, marcados) => !marcados?.length || marcados.includes(linha.getValue(id));
 
 // Busca geral: o texto aparece em qualquer coluna (sem acento e sem maiúsculas).
+const LISTA_COM_BUSCA = 12; // acima disso o filtro de cabeçalho ganha campo de busca
+const LISTA_MAXIMA = 300; // valores mostrados de uma vez no filtro de cabeçalho
+
 const normalizar = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const buscaGeral = (linha, id, termo) => !termo || normalizar(linha.getValue(id)).includes(normalizar(termo));
 
@@ -66,8 +70,12 @@ function FiltroCabecalho({coluna}) {
     const [ancora, setAncora] = useState(null);
     const marcados = coluna.getFilterValue() ?? [];
     const rotulo = coluna.columnDef.meta?.rotulo ?? ((v) => String(v ?? ""));
-    const valores = [...coluna.getFacetedUniqueValues().keys()].sort((a, b) =>
+    const [procura, setProcura] = useState("");
+    const todos = [...coluna.getFacetedUniqueValues().keys()].sort((a, b) =>
         rotulo(a).localeCompare(rotulo(b), undefined, {numeric: true}));
+    const comBusca = todos.length > LISTA_COM_BUSCA;
+    const achados = comBusca && procura ? todos.filter((v) => normalizar(rotulo(v)).includes(normalizar(procura))) : todos;
+    const valores = achados.slice(0, LISTA_MAXIMA);
     const alternar = (valor) => {
         const novo = marcados.includes(valor) ? marcados.filter((v) => v !== valor) : [...marcados, valor];
         coluna.setFilterValue(novo.length ? novo : undefined);
@@ -83,6 +91,11 @@ function FiltroCabecalho({coluna}) {
             <Popover open={!!ancora} anchorEl={ancora} onClose={() => setAncora(null)}
                      anchorOrigin={{vertical: "bottom", horizontal: "left"}}>
                 <div className="cm-head__filter-list" role="group" aria-label={titulo}>
+                    {comBusca && (
+                        <input type="search" className="cm-input" value={procura} autoFocus
+                               onChange={(e) => setProcura(e.target.value)}
+                               placeholder={t("grid.buscar", "Buscar")} aria-label={t("grid.buscar", "Buscar")}/>
+                    )}
                     {valores.map((valor) => (
                         <label key={String(valor)} className="cm-head__filter-item">
                             <input type="checkbox" checked={marcados.includes(valor)} onChange={() => alternar(valor)}/>
@@ -90,6 +103,11 @@ function FiltroCabecalho({coluna}) {
                             <span className="cm-section__count">{coluna.getFacetedUniqueValues().get(valor)}</span>
                         </label>
                     ))}
+                    {achados.length > valores.length && (
+                        <span className="cm-section__count">
+                            {t("grid.mais-valores", {count: achados.length - valores.length, defaultValue: "+{{count}}: refine a busca"})}
+                        </span>
+                    )}
                     {marcados.length > 0 && (
                         <button type="button" className="cm-btn cm-btn--sm" onClick={() => coluna.setFilterValue(undefined)}>
                             {t("grid.limpar", {defaultValue: "Limpar"})}
@@ -127,6 +145,8 @@ function Cabecalho({cabecalho}) {
 const FOLGA_TABELA = 28; // padding horizontal da linha (16 + 12)
 const ESPACO_COLUNAS = 16; // column-gap
 const COLUNA_DETALHE = 40; // botão "…"
+const COLUNA_FIXA = 40; // caixa de seleção e seta do detalhe da linha
+const ALTURA_LINHA = 44; // estimativa para a rolagem virtual (a altura real é medida)
 
 const larguraMinima = (coluna) => {
     const meta = coluna.columnDef.meta ?? {};
@@ -136,7 +156,7 @@ const larguraMinima = (coluna) => {
 };
 
 // Colunas que não cabem em `largura`, na ordem de prioridade de `meta.ocultar` (a menor some primeiro).
-function colunasEscondidas(colunas, largura) {
+function colunasEscondidas(colunas, largura, fixas = 0) {
     const escondidas = new Set();
     if (!largura) return escondidas;
     const candidatas = colunas.filter((c) => c.columnDef.meta?.ocultar !== undefined)
@@ -145,7 +165,8 @@ function colunasEscondidas(colunas, largura) {
         const visiveis = colunas.filter((c) => !escondidas.has(c.id));
         const mais = escondidas.size ? 1 : 0;
         const soma = visiveis.reduce((total, c) => total + larguraMinima(c), 0);
-        return soma + (visiveis.length + mais - 1) * ESPACO_COLUNAS + (mais ? COLUNA_DETALHE : 0) + FOLGA_TABELA;
+        const total = visiveis.length + mais + fixas;
+        return soma + (total - 1) * ESPACO_COLUNAS + (mais ? COLUNA_DETALHE : 0) + fixas * COLUNA_FIXA + FOLGA_TABELA;
     };
     for (const c of candidatas) {
         if (necessario() <= largura) break;
@@ -154,13 +175,21 @@ function colunasEscondidas(colunas, largura) {
     return escondidas;
 }
 
-// Prop aoDuploClique(linhaOriginal): duplo clique na linha (fora de botões e links), como o onRowDblClick do DevExtreme.
-// Tabela já montada: recebe a instância de useTabela (o TabelaPage a usa também para contagem e exportação).
-export default function Tabela({tabela, ariaLabel, vazio, carregando = false, className, aoDuploClique}) {
+// Props de Tabela (além das de useTabela):
+//   aoDuploClique(linhaOriginal)  duplo clique na linha (fora de botões, links e campos), como o onRowDblClick do DevExtreme
+//   altura                        altura CSS fixa: a tabela rola por dentro e liga a rolagem virtual
+//   virtual                       liga a rolagem virtual sem altura própria (ex.: dentro de .cm-grid-page, que já limita)
+//   selecao {ids, aoMudar}        caixas de seleção por linha e no cabeçalho; ids é um array de getRowId
+//   detalhe(linhaOriginal)        conteúdo mostrado abaixo da linha ao abrir a seta (master-detail)
+export default function Tabela({
+                                   tabela, ariaLabel, vazio, carregando = false, className, aoDuploClique,
+                                   altura, virtual = false, selecao, detalhe,
+                               }) {
     const {t} = useTranslation();
     const raiz = useRef(null);
     const [largura, setLargura] = useState(0);
     const [abertas, setAbertas] = useState(() => new Set());
+    const [expandidas, setExpandidas] = useState(() => new Set());
 
     useLayoutEffect(() => {
         const el = raiz.current;
@@ -172,29 +201,65 @@ export default function Tabela({tabela, ariaLabel, vazio, carregando = false, cl
         return () => observador.disconnect();
     }, []);
 
+    const fixas = (selecao ? 1 : 0) + (detalhe ? 1 : 0);
     const todas = tabela.getVisibleLeafColumns();
-    const escondidas = colunasEscondidas(todas, largura);
+    const escondidas = colunasEscondidas(todas, largura, fixas);
     const colunas = todas.filter((c) => !escondidas.has(c.id));
     const ocultas = todas.filter((c) => escondidas.has(c.id));
     const temDetalhe = ocultas.length > 0;
     const linhas = tabela.getRowModel().rows;
+    const marcados = useMemo(() => new Set(selecao?.ids ?? []), [selecao?.ids]);
     const cols = [
+        ...Array(fixas).fill(COLUNA_FIXA + "px"),
         ...colunas.map((c) => c.columnDef.meta?.cols ?? COLUNA_PADRAO),
         ...(temDetalhe ? [COLUNA_DETALHE + "px"] : []),
     ].join(" ");
-    const alternar = (id) => setAbertas((atual) => {
+    const alternar = (conjunto, definir) => (id) => definir((atual) => {
         const novo = new Set(atual);
         if (!novo.delete(id)) novo.add(id);
         return novo;
     });
+    const alternarOculta = alternar(abertas, setAbertas);
+    const alternarExpandida = alternar(expandidas, setExpandidas);
     const tituloDe = (c) => (typeof c.columnDef.header === "string" ? c.columnDef.header : c.id);
     const verMais = t("grid.ver-mais", {defaultValue: "Mostrar mais colunas"});
 
+    const virtualizar = virtual || !!altura;
+    const virtualizador = useVirtualizer({
+        count: linhas.length,
+        getScrollElement: () => raiz.current,
+        estimateSize: () => ALTURA_LINHA,
+        overscan: 10,
+        enabled: virtualizar,
+    });
+    const itens = virtualizar ? virtualizador.getVirtualItems() : null;
+    const antes = itens?.length ? itens[0].start : 0;
+    const depois = itens?.length ? virtualizador.getTotalSize() - itens[itens.length - 1].end : 0;
+    const visiveis = itens ? itens.map((it) => ({linha: linhas[it.index], indice: it.index})) :
+        linhas.map((linha, indice) => ({linha, indice}));
+
+    const idsLinhas = linhas.map((l) => l.id);
+    const todasMarcadas = idsLinhas.length > 0 && idsLinhas.every((id) => marcados.has(id));
+    const algumaMarcada = idsLinhas.some((id) => marcados.has(id));
+    const marcarTodas = () => selecao.aoMudar(todasMarcadas ?
+        [...marcados].filter((id) => !idsLinhas.includes(id)) : [...new Set([...marcados, ...idsLinhas])]);
+    const marcarLinha = (id) => selecao.aoMudar(marcados.has(id) ? [...marcados].filter((x) => x !== id) : [...marcados, id]);
+    const rotuloSelecionar = t("grid.selecionar", {defaultValue: "Selecionar"});
+
     return (
         <div ref={raiz} className={"cm-table cm-tabela" + (className ? " " + className : "")} role="table"
-             aria-label={ariaLabel} aria-busy={carregando || undefined} style={{"--cm-cols": cols}}>
+             aria-label={ariaLabel} aria-busy={carregando || undefined}
+             style={{"--cm-cols": cols, ...(altura ? {height: altura, overflow: "auto"} : {})}}>
             {tabela.getHeaderGroups().map((grupo) => (
                 <div key={grupo.id} className="cm-table__head cm-table__row" role="row">
+                    {selecao && (
+                        <span role="columnheader" className="cm-cell cm-cell--check">
+                            <input type="checkbox" checked={todasMarcadas} aria-label={rotuloSelecionar}
+                                   ref={(el) => { if (el) el.indeterminate = !todasMarcadas && algumaMarcada; }}
+                                   onChange={marcarTodas}/>
+                        </span>
+                    )}
+                    {detalhe && <span role="columnheader" className="cm-cell" aria-hidden="true"/>}
                     {grupo.headers.filter((cab) => !escondidas.has(cab.column.id))
                         .map((cab) => <Cabecalho key={cab.id} cabecalho={cab}/>)}
                     {temDetalhe && <span role="columnheader" className="cm-cell" aria-label={verMais}/>}
@@ -204,48 +269,81 @@ export default function Tabela({tabela, ariaLabel, vazio, carregando = false, cl
                 <div className="cm-empty" role="status">
                     <span>{carregando ? "" : (vazio ?? t("grid.vazio", "Nada para mostrar."))}</span>
                 </div>
-            ) : linhas.map((linha) => {
-                const aberta = temDetalhe && abertas.has(linha.id);
-                return (
-                    <div key={linha.id} className="cm-table__item" role="row">
-                        <div className="cm-table__row"
-                             onDoubleClick={aoDuploClique ? (e) => {
-                                 if (!e.target.closest("button, a, input")) aoDuploClique(linha.original);
-                             } : undefined}>
-                            {linha.getVisibleCells().filter((celula) => !escondidas.has(celula.column.id)).map((celula) => (
-                                <span key={celula.id} role="cell"
-                                      className={"cm-cell " + (celula.column.columnDef.meta?.classe ?? "")}>
-                                    {flexRender(celula.column.columnDef.cell, celula.getContext())}
-                                </span>
-                            ))}
-                            {temDetalhe && (
-                                <span role="cell" className="cm-cell cm-cell--actions">
-                                    <button type="button" className={"cm-icon-btn" + (aberta ? " is-active" : "")}
-                                            title={verMais} aria-label={verMais} aria-expanded={aberta}
-                                            onClick={() => alternar(linha.id)}>
-                                        <i className="bi bi-three-dots" aria-hidden="true"/>
-                                    </button>
-                                </span>
-                            )}
-                        </div>
-                        {aberta && (
-                            <div className="cm-table__detail">
-                                <dl className="cm-tabela__detalhe">
-                                    {ocultas.map((c) => {
-                                        const celula = linha.getVisibleCells().find((x) => x.column.id === c.id);
-                                        return (
-                                            <Fragment key={c.id}>
-                                                <dt>{tituloDe(c)}</dt>
-                                                <dd>{flexRender(c.columnDef.cell, celula.getContext())}</dd>
-                                            </Fragment>
-                                        );
-                                    })}
-                                </dl>
+            ) : (
+                <>
+                    {antes > 0 && <div aria-hidden="true" style={{height: antes}}/>}
+                    {visiveis.map(({linha, indice}) => {
+                        const aberta = temDetalhe && abertas.has(linha.id);
+                        const expandida = !!detalhe && expandidas.has(linha.id);
+                        return (
+                            <div key={linha.id} className="cm-table__item" role="row" data-index={indice}
+                                 ref={virtualizar ? virtualizador.measureElement : undefined}>
+                                <div className="cm-table__row"
+                                     onDoubleClick={aoDuploClique ? (e) => {
+                                         if (!e.target.closest("button, a, input, label")) aoDuploClique(linha.original);
+                                     } : undefined}>
+                                    {selecao && (
+                                        <span role="cell" className="cm-cell cm-cell--check">
+                                            <input type="checkbox" checked={marcados.has(linha.id)}
+                                                   aria-label={rotuloSelecionar} onChange={() => marcarLinha(linha.id)}/>
+                                        </span>
+                                    )}
+                                    {detalhe && (
+                                        <span role="cell" className="cm-cell cm-cell--actions">
+                                            <button type="button" className="cm-icon-btn" aria-expanded={expandida}
+                                                    title={t("grid.detalhe", {defaultValue: "Mostrar detalhe"})}
+                                                    aria-label={t("grid.detalhe", {defaultValue: "Mostrar detalhe"})}
+                                                    onClick={() => alternarExpandida(linha.id)}>
+                                                <i className={"bi " + (expandida ? "bi-chevron-down" : "bi-chevron-right")}
+                                                   aria-hidden="true"/>
+                                            </button>
+                                        </span>
+                                    )}
+                                    {linha.getVisibleCells().filter((celula) => !escondidas.has(celula.column.id)).map((celula) => (
+                                        <span key={celula.id} role="cell"
+                                              className={"cm-cell " + (celula.column.columnDef.meta?.classe ?? "")}>
+                                            {flexRender(celula.column.columnDef.cell, celula.getContext())}
+                                        </span>
+                                    ))}
+                                    {temDetalhe && (
+                                        <span role="cell" className="cm-cell cm-cell--actions">
+                                            <button type="button" className={"cm-icon-btn" + (aberta ? " is-active" : "")}
+                                                    title={verMais} aria-label={verMais} aria-expanded={aberta}
+                                                    onClick={() => alternarOculta(linha.id)}>
+                                                <i className="bi bi-three-dots" aria-hidden="true"/>
+                                            </button>
+                                        </span>
+                                    )}
+                                </div>
+                                {aberta && (
+                                    <div className="cm-table__detail">
+                                        <dl className="cm-tabela__detalhe">
+                                            {ocultas.map((c) => {
+                                                const celula = linha.getVisibleCells().find((x) => x.column.id === c.id);
+                                                return (
+                                                    <Fragment key={c.id}>
+                                                        <dt>{tituloDe(c)}</dt>
+                                                        <dd>{flexRender(c.columnDef.cell, celula.getContext())}</dd>
+                                                    </Fragment>
+                                                );
+                                            })}
+                                        </dl>
+                                    </div>
+                                )}
+                                {expandida && <div className="cm-table__detail">{detalhe(linha.original)}</div>}
                             </div>
-                        )}
-                    </div>
-                );
-            })}
+                        );
+                    })}
+                    {depois > 0 && <div aria-hidden="true" style={{height: depois}}/>}
+                </>
+            )}
         </div>
     );
+}
+
+// Tabela solta, sem barra de busca/ações (grades dentro de outras telas, no lugar do components/Grade do Hub).
+// Props: data, columns, getRowId, ariaLabel, vazio, aoDuploClique, estadoInicial (como em TabelaPage/Tabela).
+export function TabelaSimples({data, columns, getRowId, estadoInicial, ...resto}) {
+    const tabela = useTabela({data, columns, getRowId, estadoInicial});
+    return <Tabela tabela={tabela} {...resto}/>;
 }
