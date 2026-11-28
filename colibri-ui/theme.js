@@ -234,6 +234,33 @@ export function createColibriTheme(cm = readTokens(), mode = "light") {
                     },
                 },
             },
+            // Campos de data do x-date-pickers 9: não usam MuiOutlinedInput, então repetem aqui o mesmo visual.
+            // No MUI 5 / x-date-pickers 6 estas chaves não casam com nenhum componente e ficam sem efeito.
+            MuiPickersInputBase: {
+                styleOverrides: {
+                    root: {fontFamily: cm.font, fontSize: 13, color: cm.ink, letterSpacing: "normal"},
+                    sectionsContainer: {padding: "0 10px", minHeight: cm.controlH - 2, alignItems: "center", boxSizing: "border-box"},
+                },
+            },
+            MuiPickersOutlinedInput: {
+                styleOverrides: {
+                    root: {
+                        height: cm.controlH,
+                        background: cm.surface,
+                        borderRadius: cm.btnRadius,
+                        paddingRight: 2,
+                        "& .MuiInputAdornment-root": {marginLeft: 0},
+                        "& .MuiInputAdornment-root .MuiIconButton-root": {padding: "3px", marginRight: 0},
+                        transition: `box-shadow 150ms ${cm.ease}`,
+                        "&:hover .MuiPickersOutlinedInput-notchedOutline": {borderColor: cm.lineStrong},
+                        "&.Mui-focused": {boxShadow: cm.focusRing},
+                        "&.Mui-focused .MuiPickersOutlinedInput-notchedOutline": {borderColor: cm.focus, borderWidth: 1},
+                        "&.Mui-error .MuiPickersOutlinedInput-notchedOutline": {borderColor: cm.danger},
+                        "&.Mui-disabled": {background: cm.surface2, cursor: "not-allowed"},
+                    },
+                    notchedOutline: {top: 0, borderColor: cm.btnLine, transition: `border-color 150ms ${cm.ease}`, "& legend": {display: "none"}},
+                },
+            },
             MuiSelect: {styleOverrides: {select: {display: "flex", alignItems: "center", minHeight: 0}}},
             MuiAutocomplete: {
                 styleOverrides: {
