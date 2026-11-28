@@ -1,6 +1,10 @@
 import React, {useState} from "react";
 import {IconButton, InputAdornment, TextField} from "@mui/material";
 import {useTranslation} from "react-i18next";
+import {propsCampo} from "../muiCompat";
+
+// No MUI 9 o `slotProps` do campo substitui o que veio de fora; junta os dois para não perder `htmlInput` etc.
+const mesclar = (extra, props) => (extra.slotProps ? {slotProps: {...props.slotProps, ...extra.slotProps}} : extra);
 
 // Campo de senha com alternância de visibilidade acionável por teclado.
 export default function PasswordInput(props) {
@@ -12,8 +16,9 @@ export default function PasswordInput(props) {
         <TextField
             {...props}
             type={visible ? "text" : "password"}
-            InputProps={{
+            {...mesclar(propsCampo({input: {
                 ...props.InputProps,
+                ...props.slotProps?.input,
                 endAdornment: (
                     <InputAdornment position="end">
                         <IconButton
@@ -28,7 +33,7 @@ export default function PasswordInput(props) {
                         </IconButton>
                     </InputAdornment>
                 ),
-            }}
+            }}), props)}
         />
     );
 }

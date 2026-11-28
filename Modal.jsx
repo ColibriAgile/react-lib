@@ -9,6 +9,7 @@ import {
 import ModalTitulo from "./ModalTitulo";
 import {useTranslation} from "react-i18next";
 import LoadingButton from "./LoadingButton";
+import {propsDialogo} from "./colibri-ui/muiCompat";
 
 const DialogActionsContainer = styled(DialogActions)(({theme}) => ({
     [theme.breakpoints.down("sm")]: {
@@ -87,11 +88,10 @@ const Modal = forwardRef(
                 fullWidth={fullWidth || full}
                 maxWidth={maxWidth}
                 scroll={scroll}
-                PaperProps={paperClassName ? {className: paperClassName} : undefined}
-                TransitionProps={{
-                    onEntered: onEntered,
-                    onExited: onExited,
-                }}
+                {...propsDialogo({
+                    paper: paperClassName ? {className: paperClassName} : undefined,
+                    transition: {onEntered: onEntered, onExited: onExited},
+                })}
                 onClose={(event, reason) => {
                     if (reason === "escapeKeyDown") {
                         requestClose();
