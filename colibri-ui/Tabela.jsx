@@ -125,14 +125,15 @@ function Cabecalho({cabecalho}) {
     const ordena = coluna.getCanSort();
     const sentido = coluna.getIsSorted();
     const titulo = flexRender(coluna.columnDef.header, cabecalho.getContext());
-    const classe = "cm-cell cm-cell--head" + (meta.classe?.includes("cm-cell--end") ? " cm-cell--end" : "");
+    const alinhadaFim = !!meta.classe?.includes("cm-cell--end");
+    const classe = "cm-cell cm-cell--head" + (alinhadaFim ? " cm-cell--end" : "");
     return (
         <span role="columnheader" className={classe}
               aria-sort={sentido === "asc" ? "ascending" : sentido === "desc" ? "descending" : undefined}>
             {ordena ? (
-                <button type="button" className={"cm-sort" + (sentido ? " is-active" : "")}
+                <button type="button" className={"cm-sort" + (alinhadaFim ? " cm-cell--end" : "") + (sentido ? " is-active" : "")}
                         onClick={coluna.getToggleSortingHandler()}>
-                    {titulo}
+                    <span>{titulo}</span>
                     <i className={"bi cm-sort__icon " + (sentido === "desc" ? "bi-arrow-down" : "bi-arrow-up")}
                        aria-hidden="true"/>
                 </button>
@@ -182,7 +183,7 @@ function colunasEscondidas(colunas, largura, fixas = 0) {
 //   selecao {ids, aoMudar}        caixas de seleção por linha e no cabeçalho; ids é um array de getRowId
 //   detalhe(linhaOriginal)        conteúdo mostrado abaixo da linha ao abrir a seta (master-detail)
 export default function Tabela({
-                                   tabela, ariaLabel, vazio, carregando = false, className, aoDuploClique,
+                                   tabela, ariaLabel, vazio, iconeVazio = "bi-inbox", carregando = false, className, aoDuploClique,
                                    altura, virtual = false, selecao, detalhe,
                                }) {
     const {t} = useTranslation();
@@ -267,7 +268,8 @@ export default function Tabela({
             ))}
             {linhas.length === 0 ? (
                 <div className="cm-empty" role="status">
-                    <span>{carregando ? "" : (vazio ?? t("grid.vazio", "Nada para mostrar."))}</span>
+                    <i className={"bi " + (carregando || vazio === "" ? "bi-arrow-repeat cm-spin" : iconeVazio)} aria-hidden="true"/>
+                    <span>{carregando || vazio === "" ? t("acao.carregando", "Carregando…") : (vazio ?? t("grid.vazio", "Nada para mostrar."))}</span>
                 </div>
             ) : (
                 <>
@@ -289,7 +291,7 @@ export default function Tabela({
                                         </span>
                                     )}
                                     {detalhe && (
-                                        <span role="cell" className="cm-cell cm-cell--actions">
+                                        <span role="cell" className="cm-cell cm-cell--expand">
                                             <button type="button" className="cm-icon-btn" aria-expanded={expandida}
                                                     title={t("grid.detalhe", {defaultValue: "Mostrar detalhe"})}
                                                     aria-label={t("grid.detalhe", {defaultValue: "Mostrar detalhe"})}
@@ -299,14 +301,19 @@ export default function Tabela({
                                             </button>
                                         </span>
                                     )}
-                                    {linha.getVisibleCells().filter((celula) => !escondidas.has(celula.column.id)).map((celula) => (
-                                        <span key={celula.id} role="cell"
-                                              className={"cm-cell " + (celula.column.columnDef.meta?.classe ?? "")}>
-                                            {flexRender(celula.column.columnDef.cell, celula.getContext())}
-                                        </span>
-                                    ))}
+                                    {linha.getVisibleCells().filter((celula) => !escondidas.has(celula.column.id)).map((celula) => {
+                                        const classeCol = celula.column.columnDef.meta?.classe ?? "";
+                                        const rotulo = !classeCol.includes("cm-cell--actions") ? tituloDe(celula.column) : "";
+                                        return (
+                                            <span key={celula.id} role="cell"
+                                                  className={"cm-cell" + (classeCol ? " " + classeCol : "")}>
+                                                {rotulo && <span className="cm-cell__label">{rotulo}</span>}
+                                                {flexRender(celula.column.columnDef.cell, celula.getContext())}
+                                            </span>
+                                        );
+                                    })}
                                     {temDetalhe && (
-                                        <span role="cell" className="cm-cell cm-cell--actions">
+                                        <span role="cell" className="cm-cell cm-cell--more">
                                             <button type="button" className={"cm-icon-btn" + (aberta ? " is-active" : "")}
                                                     title={verMais} aria-label={verMais} aria-expanded={aberta}
                                                     onClick={() => alternarOculta(linha.id)}>

@@ -23,6 +23,7 @@ export default function TabelaPage({
                                        reloadButtonOnClick,
                                        onExport,
                                        vazio,
+                                       iconeVazio,
                                        estadoInicial,
                                        aoDuploClique,
                                    }) {
@@ -40,7 +41,7 @@ export default function TabelaPage({
     );
 
     return (
-        <div className="cm-grid-page">
+        <div className="cm-page cm-grid-page">
             <div className="cm-toolbar cm-tabela-barra">
                 <label className="cm-search">
                     <i className="bi bi-search" aria-hidden="true"/>
@@ -74,7 +75,7 @@ export default function TabelaPage({
                     )}
                 </div>
             </div>
-            <Tabela tabela={tabela} ariaLabel={title} vazio={vazio} carregando={promiseInProgress}
+            <Tabela tabela={tabela} ariaLabel={title} vazio={vazio} iconeVazio={iconeVazio} carregando={promiseInProgress}
                     aoDuploClique={aoDuploClique} virtual/>
         </div>
     );

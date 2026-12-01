@@ -7,7 +7,7 @@ export default function ModalTitulo({onClose, titulo}) {
     const {t} = useTranslation();
     return (
         <DialogTitle component="div">
-            <h2 className="cm-dialog__title">{titulo}</h2>
+            <h2 className="cm-dialog__title" title={typeof titulo === "string" ? titulo : undefined}>{titulo}</h2>
             {onClose && (
                 <button
                     type="button"
