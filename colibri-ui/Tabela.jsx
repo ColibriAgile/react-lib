@@ -1,12 +1,21 @@
 import React, {Fragment, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {
+    columnFacetingFeature,
+    columnFilteringFeature,
+    columnVisibilityFeature,
+    createFacetedRowModel,
+    createFacetedUniqueValues,
+    createFilteredRowModel,
+    createSortedRowModel,
     flexRender,
-    getCoreRowModel,
-    getFacetedRowModel,
-    getFacetedUniqueValues,
-    getFilteredRowModel,
-    getSortedRowModel,
-    useReactTable,
+    globalFilteringFeature,
+    rowSortingFeature,
+    sortFn_alphanumeric,
+    sortFn_basic,
+    sortFn_datetime,
+    sortFn_text,
+    tableFeatures,
+    useTable,
 } from "@tanstack/react-table";
 import {useVirtualizer} from "@tanstack/react-virtual";
 import {Popover} from "@mui/material";
@@ -40,6 +49,21 @@ const LISTA_MAXIMA = 300; // valores mostrados de uma vez no filtro de cabeçalh
 const normalizar = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const buscaGeral = (linha, id, termo) => !termo || normalizar(linha.getValue(id)).includes(normalizar(termo));
 
+// TanStack Table 9: só o que a tabela usa, registrado por inteiro aqui (ordenação, filtro de cabeçalho, busca geral,
+// valores distintos do filtro e visibilidade de coluna). As sortFns são as que o "auto" escolhe por tipo de valor.
+const FEATURES = tableFeatures({
+    columnVisibilityFeature,
+    rowSortingFeature,
+    columnFilteringFeature,
+    globalFilteringFeature,
+    columnFacetingFeature,
+    sortedRowModel: createSortedRowModel(),
+    filteredRowModel: createFilteredRowModel(),
+    facetedRowModel: createFacetedRowModel(),
+    facetedUniqueValues: createFacetedUniqueValues(),
+    sortFns: {alphanumeric: sortFn_alphanumeric, basic: sortFn_basic, datetime: sortFn_datetime, text: sortFn_text},
+});
+
 export function useTabela({data, columns, busca = "", getRowId, estadoInicial}) {
     const [sorting, setSorting] = useState(estadoInicial?.sorting ?? []);
     const [columnFilters, setColumnFilters] = useState([]);
@@ -49,7 +73,8 @@ export function useTabela({data, columns, busca = "", getRowId, estadoInicial}) 
         ...c,
     })), [columns]);
 
-    return useReactTable({
+    return useTable({
+        features: FEATURES,
         data,
         columns: colunas,
         getRowId,
@@ -57,11 +82,6 @@ export function useTabela({data, columns, busca = "", getRowId, estadoInicial}) 
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,
         globalFilterFn: buscaGeral,
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
-        getFacetedRowModel: getFacetedRowModel(),
-        getFacetedUniqueValues: getFacetedUniqueValues(),
     });
 }
 
