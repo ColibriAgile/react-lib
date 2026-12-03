@@ -1,0 +1,679 @@
+/*
+ * @colibri/react-components: o que a lib acrescenta ao Colibri Design Kit.
+ *
+ * O kit é a base visual; o que ele não cobre e os componentes precisam nasce aqui. Carregue depois do colibri-ui.css:
+ *     import '@colibri/react-components/colibri-ui/icons/bootstrap-icons.min.css';
+ *     import '@colibri/react-components/colibri-ui/colibri-ui.css';
+ *     import '@colibri/react-components/react-components.css';
+ *
+ * Regras: só os tokens do kit (--cm-*), para seguir o tema claro e o escuro sozinho; classes próprias com o prefixo
+ * cr- (nunca uma classe cm- nova); seletores do kit só para adaptar a peça dele ao elemento que o React usa.
+ */
+
+/* Diálogo (Dialog, ConfirmDialog) ----------------------------------------------------------------------------------
+ * O .cm-dialog do kit foi desenhado sobre um div. No <dialog> nativo faltam a largura, a altura máxima e o fundo, e o
+ * navegador soma o próprio padding à moldura. Largura: média (560 px) por padrão; pequena (420 px) na confirmação;
+ * grande (760 px) no formulário largo. Na tela estreita, a largura toda menos 16 px de cada lado. Com muito conteúdo,
+ * cabeçalho e rodapé ficam e só o corpo rola. */
+dialog.cm-dialog {
+    width: min(var(--cr-dialog-largura, 560px), calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    color: var(--cm-ink);
+    font-family: var(--cm-font);
+}
+dialog.cm-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+dialog.cm-dialog.cr-dialog--pequena {
+    --cr-dialog-largura: 420px;
+}
+dialog.cm-dialog.cr-dialog--grande {
+    --cr-dialog-largura: 760px;
+}
+dialog.cm-dialog .cm-dialog__head,
+dialog.cm-dialog .cm-dialog__foot {
+    flex: 0 0 auto;
+}
+dialog.cm-dialog .cm-dialog__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+/* O fundo usa o token do kit (o mesmo da lateral sobreposta); a cor fixa vale onde o ::backdrop não herda variáveis. */
+dialog.cm-dialog::backdrop {
+    background: rgba(12, 30, 50, 0.4);
+    background: var(--cm-backdrop, rgba(12, 30, 50, 0.4));
+}
+
+/* Campo de senha (PasswordInput) ----------------------------------------------------------------------------------
+ * O olho é um .cm-btn unido ao campo pelo .cm-input-group do kit: quadrado, na altura do controle, com o ícone apagado;
+ * com a senha visível, o ícone fica na cor de ação. O campo ocupa o resto da largura. */
+.cr-senha > .cm-input {
+    flex: 1 1 auto;
+}
+.cm-input-group > .cr-senha__olho {
+    width: var(--cm-control-h);
+    padding: 0;
+    color: var(--cm-ink-3);
+}
+.cm-input-group > .cr-senha__olho[aria-pressed='true'] {
+    color: var(--cm-accent-ink);
+}
+
+/* Seletor de loja (StoreSelector) ----------------------------------------------------------------------------------
+ * Botão da barra superior com contorno, para se ler como o contexto do app e não como mais uma ação. A lista é o
+ * .cm-menu--float do kit, com o estado de cada loja à direita e a marca na atual. */
+.cr-seletor {
+    border: 1px solid var(--cm-line);
+}
+.cr-seletor--unica,
+.cr-seletor--unica:hover {
+    color: var(--cm-ink-2);
+    background: transparent;
+    cursor: default;
+}
+.cr-seletor__menu {
+    min-width: 300px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 72px);
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+}
+.cr-seletor__nome {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cr-seletor__fim {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+.cr-seletor__menu > li:not(.is-active) .cr-seletor__marca {
+    visibility: hidden;
+}
+/* Até 760 px o kit esconde o texto dos botões da barra: a lista ocupa a largura da tela (o !important vence a posição
+ * que o componente calcula no style), e a loja única, que viraria um ícone sem informação nem ação, sai da barra. */
+@media (max-width: 480px) {
+    .cr-seletor__menu {
+        left: 8px;
+        right: 8px !important;
+        min-width: 0;
+        max-width: none;
+    }
+    .cr-seletor--unica {
+        display: none;
+    }
+}
+
+/* Menu da conta (UserMenu) -----------------------------------------------------------------------------------------
+ * Botão da barra superior com o nome de quem entrou; a lista é o .cm-menu--float do kit. O topo mostra o nome e o
+ * e-mail, separados do resto pela mesma linha do .cm-menu__sep; o Sair é um botão de formulário com a cara dos links do
+ * menu. Nomes longos param no botão com reticências; a lista mostra o nome inteiro. */
+.cr-usuario__nome {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cr-usuario__menu {
+    min-width: 220px;
+    max-width: calc(100vw - 16px);
+}
+.cr-usuario__quem {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 4px;
+    padding: 6px 10px 8px;
+    border-bottom: 1px solid var(--cm-line);
+    font-size: 13px;
+    line-height: 1.3;
+}
+.cr-usuario__quem > strong {
+    color: var(--cm-ink);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.cr-usuario__quem > span {
+    color: var(--cm-ink-3);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.cr-usuario__sair {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 32px;
+    padding: 0 10px;
+    color: var(--cm-ink);
+    background: transparent;
+    border: 0;
+    border-radius: var(--cm-radius-sm);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+}
+.cr-usuario__sair > .bi {
+    color: var(--cm-ink-2);
+}
+.cr-usuario__sair:hover,
+.cr-usuario__sair:focus-visible {
+    background: var(--cm-accent-soft);
+}
+
+/* Recolher a lateral (AppShell) ------------------------------------------------------------------------------------
+ * O kit anima a coluna da lateral de minmax(--cm-sidebar-w, max-content) a 0, mas o navegador não interpola o
+ * max-content, e a lateral pisca. O AppShell mede a lateral antes de recolher e passa a largura em --cr-lateral-w
+ * (classe cr-shell--medida), num passo sem transição (cr-shell--sem-transicao; senão o Chrome abre uma transição
+ * discreta do max-content aos px, e o recolher parte dela): a coluna anima de px a 0 e de volta. O conteúdo da lateral fica na largura medida e é
+ * cortado pela borda, sem quebrar linha no meio da animação. A lateral só some (visibility) quando a coluna chega a 0,
+ * e volta a aparecer assim que começa a abrir. Só acima de 920 px; abaixo, a lateral é sobreposta e o kit já anima. */
+@media (min-width: 921px) {
+    .cm-shell.cr-shell--medida {
+        grid-template-columns: var(--cr-lateral-w) minmax(0, 1fr);
+    }
+    .cm-shell.cr-shell--medida.cm-shell--collapsed {
+        grid-template-columns: 0px minmax(0, 1fr);
+    }
+    .cm-shell.cr-shell--sem-transicao {
+        transition: none;
+    }
+    .cr-shell--medida .cm-sidebar__head,
+    .cr-shell--medida .cm-nav {
+        min-width: var(--cr-lateral-w);
+    }
+    .cr-shell--medida .cm-sidebar__foot {
+        min-width: calc(var(--cr-lateral-w) - 32px);
+    }
+    .cm-shell .cm-sidebar {
+        transition: visibility 0s linear 0s;
+    }
+    .cm-shell.cm-shell--collapsed .cm-sidebar {
+        transition: visibility 0s linear 200ms;
+    }
+}
+
+/* Endereço (AddressFields) -----------------------------------------------------------------------------------------
+ * O kit espaça um .cm-field seguido de .cm-form-row, mas não duas .cm-form-row seguidas: as linhas do endereço ficam
+ * numa grade com o mesmo intervalo vertical do .cm-form-row (12 px). */
+.cr-endereco {
+    display: grid;
+    gap: 12px;
+}
+
+/* Rodapé da tabela (Table rodape) e paginação (Pagination) ---------------------------------------------------------
+ * O kit não tem paginação. A listagem dos contratos pagina por cursor (proximoCursor): só dá para ir à próxima página
+ * ou voltar às já vistas, sem saltar para a página N nem saber o total. Por isso a paginação é o número da página à
+ * esquerda e Anterior e Próxima num grupo à direita (sem ícone, regra do .cm-btn-group). No rodapé da tabela, a faixa
+ * espelha o .cm-table__head: o mesmo fundo, o mesmo divisor e o mesmo recuo, e acompanha a rolagem horizontal. Sem
+ * conteúdo (uma página só, e a Pagination não aparece), o rodapé some. */
+.cr-tabela__rodape {
+    min-width: min-content;
+    padding: 6px 12px 6px 16px;
+    background: var(--cm-surface-2);
+    border-top: 1px solid var(--cm-line);
+}
+.cr-tabela__rodape:empty {
+    display: none;
+}
+.cr-paginacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+.cr-paginacao__info {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    color: var(--cm-ink-2);
+    font-size: 12px;
+    font-weight: 600;
+}
+.cr-paginacao__resumo {
+    color: var(--cm-ink-3);
+    font-weight: 400;
+}
+
+/* Ficha do registro (RecordView) -----------------------------------------------------------------------------------
+ * O .cm-record do kit não traz superfície: no painel, ele ganha o mesmo recuo do formulário (.cm-form, 16 px). */
+.cm-record.cr-ficha {
+    padding: 16px;
+}
+
+/* Situação com detalhe (InviteStatus) ---------------------------------------------------------------------------------
+ * Na célula da tabela: a etiqueta (ex.: Pendente ou Expirado) e, embaixo, o detalhe em texto de apoio, como o
+ * .cm-cell__sub. */
+.cr-situacao {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+.cr-situacao__detalhe {
+    color: var(--cm-ink-3);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+/* Contador de caracteres (ReasonDialog) ----------------------------------------------------------------------------
+ * Na dica do campo, em fonte mono, como as contagens do kit (.cm-section__count). */
+.cr-contador {
+    font-family: var(--cm-mono);
+}
+
+/* Texto longo (Textarea) -------------------------------------------------------------------------------------------
+ * O .cm-input do kit tem a altura fixa de um controle de uma linha (--cm-control-h). No <textarea>, a altura vem das
+ * linhas (rows), com o mesmo recuo lateral, a 1ª linha na mesma altura do texto de um campo comum e o redimensionamento
+ * só na vertical. */
+textarea.cm-input {
+    height: auto;
+    min-height: var(--cm-control-h);
+    padding: 5px 10px;
+    line-height: 20px;
+    resize: vertical;
+}
+
+/* Texto só para o leitor de tela ------------------------------------------------------------------------------------
+ * Fora da tela e sem ocupar espaço, mas lido pelo leitor de tela (ex.: o "Copiado" do CopyButton, o "Feito" de um
+ * item da RequirementList). O kit não tem a classe. */
+.cr-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Valor para copiar (CopyableCode) ---------------------------------------------------------------------------------
+ * O .cm-code do kit e o botão de copiar ao lado, alinhados pelo topo: o valor longo quebra em várias linhas e o botão
+ * fica na 1ª. Com __linha, o valor fica numa linha só e rola na horizontal. */
+.cr-copiavel {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 100%;
+}
+.cr-copiavel > .cm-code {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+.cr-copiavel > .cm-btn {
+    flex: none;
+}
+/* Largura zero com o flex-grow: o valor ocupa o que sobra ao lado do botão e não empurra a linha (nem a grade em volta)
+   para além da largura disponível. */
+.cr-copiavel > .cr-copiavel__linha {
+    flex: 1 1 auto;
+    width: 0;
+}
+.cr-copiavel__linha {
+    overflow-x: auto;
+    overflow-wrap: normal;
+    white-space: nowrap;
+}
+
+/* Lista de requisitos (RequirementList) ----------------------------------------------------------------------------
+ * Um item por linha: o ícone do estado (feito em success, como o .cm-ok; pendente em warning ou apagado), o rótulo e,
+ * embaixo, o detalhe em texto de apoio. O estado também vai no texto, para o leitor de tela. */
+.cr-requisitos {
+    display: grid;
+    gap: 8px;
+}
+.cr-requisitos__resumo {
+    margin: 0;
+    color: var(--cm-ink-2);
+    font-size: 12px;
+    font-weight: 600;
+}
+.cr-requisitos__lista {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.cr-requisitos__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 18px;
+}
+.cr-requisitos__item > .bi {
+    flex: none;
+    font-size: 14px;
+    line-height: 18px;
+}
+.cr-requisitos__item.is-ok > .bi {
+    color: var(--cm-success);
+}
+.cr-requisitos__item.is-aviso > .bi {
+    color: var(--cm-warning);
+}
+.cr-requisitos__item.is-pendente > .bi {
+    color: var(--cm-ink-3);
+}
+.cr-requisitos__texto {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.cr-requisitos__detalhe {
+    color: var(--cm-ink-3);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+/* Duas etapas (TwoFactorSetup) e códigos de recuperação (RecoveryCodes) --------------------------------------------
+ * O .cm-qr e o .cm-qr__text do kit lado a lado, que empilham na tela estreita; embaixo, o campo do código, estreito
+ * (6 dígitos), com o botão de ativar abaixo dele. Os códigos de recuperação ficam em duas colunas, em fonte mono, numa
+ * caixa como a do .cm-code. */
+.cr-duas-etapas {
+    display: grid;
+    gap: 16px;
+}
+.cr-duas-etapas > p {
+    margin: 0;
+}
+.cr-duas-etapas__leitura {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+}
+.cr-duas-etapas__confirmacao {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+}
+.cr-duas-etapas__confirmacao > .cm-field {
+    width: min(100%, 280px);
+}
+.cr-codigos {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+}
+.cr-codigos__lista {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 6px 32px;
+    margin: 0;
+    padding: 12px 16px;
+    color: var(--cm-ink);
+    background: var(--cm-surface-2);
+    border: 1px solid var(--cm-line);
+    border-radius: var(--cm-btn-radius);
+    font: 500 13px/20px var(--cm-mono);
+    list-style: none;
+}
+
+/* Campos empilhados no diálogo (InviteDialog) -----------------------------------------------------------------------
+ * O .cm-dialog__body do kit não espaça um campo do seguinte (só o .cm-fieldset espaça, com 12 px): os campos, o texto
+ * e o aviso do diálogo ficam numa grade com o mesmo intervalo. */
+.cr-campos {
+    display: grid;
+    gap: 12px;
+}
+.cr-campos > p {
+    margin: 0;
+}
+
+/* Grupo de opções (CheckboxGroup) -----------------------------------------------------------------------------------
+ * A descrição da opção fica numa linha menor, abaixo do rótulo. O grupo de alternância ocupa só a largura das opções
+ * e quebra a linha na tela estreita, em vez de cortar as últimas (o .cm-btn-group do kit não quebra). */
+.cr-opcao__descricao {
+    display: block;
+    color: var(--cm-ink-3);
+    font-size: 12px;
+    line-height: 16px;
+}
+.cr-alternancia {
+    align-self: flex-start;
+    flex-wrap: wrap;
+}
+
+/* Linhas repetidas (RepeatableRows) ---------------------------------------------------------------------------------
+ * Os campos da linha ocupam a largura, com o remover à direita, alinhado ao primeiro controle (32 px); o adicionar fica
+ * embaixo, à esquerda. A lista vazia mostra o texto na altura de um controle, para alinhar com o que vem ao lado. */
+.cr-linhas {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    min-width: 0;
+}
+.cr-linhas__lista {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.cr-linhas__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+.cr-linhas__campos {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.cr-linhas__item > .cm-icon-btn {
+    margin-top: 1px;
+}
+.cr-linhas__vazio {
+    margin: 0;
+    color: var(--cm-ink-3);
+    font-size: 13px;
+    line-height: 32px;
+}
+
+/* Lista reordenável (SortableList) ----------------------------------------------------------------------------------
+ * Linhas separadas por divisor num painel, com a alça do kit à esquerda e subir/descer à direita. O arraste usa as
+ * classes de estado do kit (.is-dragging, .is-drop-top, .is-drop-bottom). */
+.cr-ordenavel {
+    margin: 0;
+    padding: 0;
+    background: var(--cm-surface);
+    border: 1px solid var(--cm-line);
+    border-radius: var(--cm-radius);
+    list-style: none;
+}
+.cr-ordenavel__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 4px 8px 4px 4px;
+}
+.cr-ordenavel__item + .cr-ordenavel__item {
+    border-top: 1px solid var(--cm-line);
+}
+.cr-ordenavel__item > .cm-drag-handle {
+    width: 24px;
+    height: 32px;
+}
+.cr-ordenavel__conteudo {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--cm-ink);
+    font-size: 13px;
+}
+
+/* Segredo mostrado uma vez (OneTimeSecret) ------------------------------------------------------------------------ */
+.cr-segredo {
+    display: grid;
+    gap: 12px;
+}
+
+/* Hora (TimeInput) ----------------------------------------------------------------------------------------------------
+ * Os 5 caracteres de HH:MM centralizados no campo, que o app deixa estreito. */
+.cr-hora {
+    text-align: center;
+}
+
+/* Imagem (ImageUpload) ----------------------------------------------------------------------------------------------
+ * A imagem atual (96 px, como a miniatura do contrato) com a situação ao lado, e a área de soltar do .cm-import do
+ * kit. O arquivo sobre a área repete o hover do kit; o foco do teclado, no campo escondido, contorna a área. */
+.cr-imagem__atual {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+.cr-imagem__previa {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    background: var(--cm-surface-2);
+    border: 1px solid var(--cm-line);
+    border-radius: var(--cm-radius-sm);
+}
+.cr-imagem__previa--vazia {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cm-ink-3);
+    font-size: 24px;
+}
+.cr-imagem__situacao {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+.cr-imagem__detalhe {
+    color: var(--cm-ink-3);
+    font-size: 12px;
+    line-height: 16px;
+}
+.cr-import.is-over {
+    background: var(--cm-import-hover);
+    border-color: var(--cm-accent);
+}
+.cr-import.is-busy {
+    cursor: progress;
+}
+.cr-import:has(input:focus-visible) {
+    border-color: var(--cm-focus);
+    box-shadow: var(--cm-focus-ring);
+}
+
+/* Trilha (Breadcrumb e AppShell trilha) -----------------------------------------------------------------------------
+ * Os níveis acima da página, com link, separados pelo chevron do Bootstrap Icons. Na barra superior, a trilha vem antes
+ * do título, no mesmo tamanho dele, mais leve: "Lojas › Nova loja". Na tela estreita, sobra só o nível de cima, como
+ * seta de voltar; o nome dele continua para o leitor de tela. */
+.cr-trilha {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+.cr-trilha__lista {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.cr-trilha__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--cm-ink-2);
+    font-size: 13px;
+    white-space: nowrap;
+}
+.cr-trilha__item + .cr-trilha__item::before,
+.cm-topbar > .cr-trilha .cr-trilha__item:last-child::after {
+    content: '\f285';
+    color: var(--cm-ink-3);
+    font-family: bootstrap-icons;
+    font-size: 0.75em;
+    line-height: 1;
+}
+.cr-trilha__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: inherit;
+    border-radius: var(--cm-radius-sm);
+    text-decoration: none;
+}
+.cr-trilha__link:hover {
+    color: var(--cm-accent-ink);
+    text-decoration: underline;
+}
+.cr-trilha__link:focus-visible {
+    outline: 2px solid var(--cm-focus);
+    outline-offset: 2px;
+}
+.cr-trilha__texto {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.cr-trilha__atual {
+    overflow: hidden;
+    color: var(--cm-ink);
+    font-weight: 600;
+    text-overflow: ellipsis;
+}
+.cr-trilha__voltar {
+    display: none;
+}
+/* Na barra superior, a trilha acompanha o título (18 px) e o separa dele com o mesmo chevron. */
+.cm-topbar > .cr-trilha .cr-trilha__item {
+    font-family: var(--cm-font);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+@media (max-width: 760px) {
+    .cm-topbar > .cr-trilha .cr-trilha__item:not(:last-child),
+    .cm-topbar > .cr-trilha .cr-trilha__item:last-child::after,
+    .cm-topbar > .cr-trilha .cr-trilha__item + .cr-trilha__item::before {
+        display: none;
+    }
+    .cm-topbar > .cr-trilha .cr-trilha__voltar {
+        display: inline-flex;
+        font-size: 18px;
+    }
+    .cm-topbar > .cr-trilha .cr-trilha__link {
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+    }
+    .cm-topbar > .cr-trilha .cr-trilha__texto {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}

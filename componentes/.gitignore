@@ -1,0 +1,5 @@
+node_modules/
+coverage/
+*.tsbuildinfo
+# Galeria local de conferência visual (não versionada)
+galeria/

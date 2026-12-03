@@ -1,0 +1,66 @@
+{
+  "name": "@colibri/react-components",
+  "version": "0.3.0",
+  "description": "Componentes React dos admins Colibri, sobre o Colibri Design Kit",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ColibriAgile/react-lib.git",
+    "directory": "componentes"
+  },
+  "files": [
+    "src",
+    "!src/**/*.teste.*",
+    "!src/axe.ts",
+    "js",
+    "colibri-ui",
+    "react-components.css",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./js": "./js/index.js",
+    "./colibri-ui/*": "./colibri-ui/*",
+    "./react-components.css": "./react-components.css"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:js": "node scripts/gerar-js.mjs",
+    "format": "prettier --write \"src/**\" \"scripts/**\" \"*.css\" \"*.json\" \"*.mjs\" \"*.js\" \"*.ts\"",
+    "format:check": "prettier --check \"src/**\" \"scripts/**\" \"*.css\" \"*.json\" \"*.mjs\" \"*.js\" \"*.ts\""
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.10",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "axe-core": "4.14.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "jsdom": "31.0.1",
+    "prettier": "3.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}

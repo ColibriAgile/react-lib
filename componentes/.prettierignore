@@ -1,0 +1,8 @@
+**/node_modules
+**/coverage
+colibri-ui/**
+pnpm-lock.yaml
+
+# Documentação não para o build: o foco do format:check é o código.
+*.md
+js/**
