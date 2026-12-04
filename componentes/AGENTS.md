@@ -3,7 +3,7 @@
 Lib de componentes React dos admins Colibri (`@colibri/react-components`), sobre o Colibri Design Kit. Leia o README antes de mexer: ele tem o catálogo e as regras.
 
 - **Onde mora:** na pasta `componentes/` da `react-lib`. Nada aqui importa os componentes MUI de fora da pasta, e nada de fora da pasta é alterado por mudanças daqui.
-- **Fluxo:** cada mudança que os produtos devem receber vira uma tag nova (`componentes-vX.Y.Z`) com a entrada no `CHANGELOG.md`; mudança que quebra quem usa sobe o número do meio enquanto a lib estiver em `0.x`.
+- **Fluxo:** sem tags, versões nem CHANGELOG. Cada mudança é um commit na `main`, com a mensagem dizendo o que muda para quem usa. Os apps recebem a mudança subindo o ponteiro do submódulo da react-lib. Mudança que quebra quem usa é avisada na sala do time e ajustada nos apps na hora.
 - **O que entra aqui:** só componente genérico, que serve a qualquer produto. Regra de negócio de um produto (um enum, um limite ou um formato do contrato dele) fica no repositório do produto, montada com as peças daqui.
 - **Regras do código:**
   - textos entram por props, em português, sem biblioteca de i18n; a lib não importa `next`;

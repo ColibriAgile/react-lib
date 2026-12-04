@@ -2,13 +2,14 @@
 
 Os componentes React dos admins Colibri, sobre o Colibri Design Kit, organizados em design atômico. Cada produto monta as telas com o que está aqui e deixa no próprio repositório só o que tem regra de negócio dele (no Colibri Delivery, por exemplo, os horários, as faixas de entrega e o pedido ficam no `@delivery/ui`).
 
-## Como instalar
+## Como usar
 
-A lib mora na pasta `componentes/` da [react-lib](https://github.com/ColibriAgile/react-lib), ao lado dos componentes MUI dela, sem depender deles. As versões são tags `componentes-vX.Y.Z`, com o que mudou no `CHANGELOG.md` desta pasta. A react-lib é pública: instalar não pede token.
+A lib mora na pasta `componentes/` da [react-lib](https://github.com/ColibriAgile/react-lib), ao lado dos componentes MUI dela, sem depender deles. Ela chega aos apps pelo **submódulo da react-lib**, o mesmo que traz o resto da react-lib.
 
-**App que recebe a react-lib como submódulo** (os do Create React App, em `src/_react-lib`):
+**Não há tags, versões nem pacote no npm.** A versão que o app usa é o commit para onde o submódulo aponta. O que mudou fica no histórico de commits da pasta (`git log -- componentes`).
 
-- Importe da pasta `js/`, a lib em JavaScript puro, que o app compila sem TypeScript:
+- **Atualizar um app:** suba o ponteiro do submódulo para a `main` mais nova (`git -C <submódulo> pull origin main`) e commite o novo apontamento no app. Se a atualização quebrar um comportamento, arruma-se na hora, na lib ou no app.
+- **Apps do Create React App** (submódulo em `src/_react-lib`): importe da pasta `js/`, a lib em JavaScript puro, que o app compila sem TypeScript:
 
     ```js
     import { Button, Field, Input } from './_react-lib/componentes/js';
@@ -17,28 +18,15 @@ A lib mora na pasta `componentes/` da [react-lib](https://github.com/ColibriAgil
     import './_react-lib/componentes/react-components.css';
     ```
 
-- Para mudar de versão, aponte o submódulo para a tag (`git -C src/_react-lib checkout componentes-v0.3.0`) e suba o novo apontamento.
-- O `QrCode` usa o pacote `qrcode-generator`: o app que usar o componente instala o pacote. Os outros componentes só precisam do React.
-
-**App que instala como pacote** (pnpm), presa a uma tag:
-
-```json
-"@colibri/react-components": "git+https://github.com/ColibriAgile/react-lib.git#componentes-v0.3.0&path:/componentes"
-```
-
-- **Next.js:** o pacote é entregue em TypeScript, sem build. Inclua-o em `transpilePackages` no `next.config`.
-- **App sem TypeScript** (Vite em JS, por exemplo): importe de `@colibri/react-components/js`.
-
-**Nos dois casos:**
-
+- **Apps com Vite e TypeScript** (tablet e totem, submódulo `_lib-react` na raiz): importe `@colibri/react-components`, com um alias no `vite.config` para `_lib-react/componentes/src/index.ts` e o mesmo caminho em `paths` do `tsconfig`. O `dedupe` do Vite e os `paths` de `react` e `react-dom` apontam para o `node_modules` do app, para haver um React só.
 - **React:** 18.2 ou 19. Os campos e os botões aceitam `ref` por `forwardRef`, que funciona nas duas.
-- **Versão nova:** a cada mudança na `main` que os apps devem receber, crie a tag `componentes-vX.Y.Z` e anote o que mudou no `CHANGELOG.md`. Cada app sobe a versão quando quiser.
+- **`QrCode`:** usa o pacote `qrcode-generator`, que o app instala se usar o componente. Os outros componentes só precisam do React.
 - **Pasta `js/`:** gerada do `src/` pelo `pnpm build:js` e conferida pelo CI. Não edite à mão.
 
 ## Como a lib cresce
 
 - Antes de criar um componente visual num produto, procure no catálogo abaixo.
-- Se não existe e pode servir a outro produto, mesmo que hoje só um use, ele nasce aqui. A ordem é lib → tag → produto.
+- Se não existe e pode servir a outro produto, mesmo que hoje só um use, ele nasce aqui. A ordem é lib (commit na `main`) → ponteiro do submódulo no produto.
 - Fica no produto só o que tem regra de negócio dele e não se repete.
 - Variação de um componente que já existe entra como prop nova, opcional, no componente daqui, nunca como cópia no produto.
 - Componente novo entra no catálogo, no nível dele, com teste e exemplo.

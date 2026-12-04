@@ -1,6 +1,5 @@
 {
   "name": "@colibri/react-components",
-  "version": "0.3.0",
   "description": "Componentes React dos admins Colibri, sobre o Colibri Design Kit",
   "private": true,
   "type": "module",
@@ -17,8 +16,7 @@
     "js",
     "colibri-ui",
     "react-components.css",
-    "README.md",
-    "CHANGELOG.md"
+    "README.md"
   ],
   "exports": {
     ".": "./src/index.ts",
