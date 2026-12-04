@@ -37,6 +37,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
                 ref={ref}
                 type="checkbox"
                 role="switch"
+                aria-checked={ativa}
                 aria-label={rotulo}
                 checked={ativa}
                 onChange={mudou}

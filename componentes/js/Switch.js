@@ -18,7 +18,7 @@ export const Switch = forwardRef(function Switch({ rotulo, ligado = 'Sim', desli
             setInterno(evento.target.checked);
         onChange?.(evento);
     }
-    return (_jsxs("label", { className: classes('cm-switch', className), children: [_jsx("input", { ref: ref, type: "checkbox", role: "switch", "aria-label": rotulo, checked: ativa, onChange: mudou, ...props }), _jsx("span", { "aria-hidden": "true", children: ativa ? ligado : desligado })] }));
+    return (_jsxs("label", { className: classes('cm-switch', className), children: [_jsx("input", { ref: ref, type: "checkbox", role: "switch", "aria-checked": ativa, "aria-label": rotulo, checked: ativa, onChange: mudou, ...props }), _jsx("span", { "aria-hidden": "true", children: ativa ? ligado : desligado })] }));
 });
 /** Chave num formulário (`.cm-field`): rótulo acima, chave com o estado ao lado e dica opcional. */
 export const SwitchField = forwardRef(function SwitchField({ rotulo, dica, aninhada = false, id, ...props }, ref) {

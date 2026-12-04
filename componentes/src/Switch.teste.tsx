@@ -13,6 +13,7 @@ describe('Switch', () => {
         const chave = screen.getByRole('switch', { name: 'Aceitar pedidos' });
         expect(rotulo?.className).toBe('cm-switch');
         expect(chave.getAttribute('type')).toBe('checkbox');
+        expect(chave.getAttribute('aria-checked')).toBe('true');
         const texto = container.querySelector('span');
         expect(texto?.textContent).toBe('Sim');
         expect(texto?.getAttribute('aria-hidden')).toBe('true');
