@@ -4,7 +4,7 @@
   "description": "Componentes React dos admins Colibri, sobre o Colibri Design Kit",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.18.0",
+  "packageManager": "pnpm@12.26.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ColibriAgile/react-lib.git",
