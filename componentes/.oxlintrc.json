@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "jsx-a11y", "oxc"],
   "env": { "browser": true, "node": true },
-  "ignorePatterns": ["js/**", "coverage/**", "galeria/**"],
+  "ignorePatterns": ["coverage/**", "galeria/**"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",

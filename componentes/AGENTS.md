@@ -13,4 +13,4 @@ Lib de componentes React dos admins Colibri (`@colibri/react-components`), sobre
   - cada componente tem teste de marcação, de comportamento e do axe (sem violação `critical` nem `serious`), e entra no catálogo do README;
   - testes em `*.teste.ts(x)`, nunca `*.test.ts(x)`, que o Jest dos apps do Create React App rodaria;
   - nada exclusivo do React 19: `ref` em componente de função entra por `forwardRef`; sem `use()`, `useActionState`, `useOptimistic`, `<Context value>` nem `action={função}`.
-- **Antes de subir:** `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build:js` (a pasta `js/` vai no commit; não edite à mão).
+- **Antes de subir:** `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test`. A lib é só TypeScript em `src/`: o app que a recebe como submódulo a compila (Vite, com alias para `src/index.ts`). Não há pasta `js/` nem passo de build.

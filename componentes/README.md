@@ -9,19 +9,9 @@ A lib mora na pasta `componentes/` da [react-lib](https://github.com/ColibriAgil
 **Não há tags, versões nem pacote no npm.** A versão que o app usa é o commit para onde o submódulo aponta. O que mudou fica no histórico de commits da pasta (`git log -- componentes`).
 
 - **Atualizar um app:** suba o ponteiro do submódulo para a `main` mais nova (`git -C <submódulo> pull origin main`) e commite o novo apontamento no app. Se a atualização quebrar um comportamento, arruma-se na hora, na lib ou no app.
-- **Apps do Create React App** (submódulo em `src/_react-lib`): importe da pasta `js/`, a lib em JavaScript puro, que o app compila sem TypeScript:
-
-    ```js
-    import { Button, Field, Input } from './_react-lib/componentes/js';
-    import './_react-lib/componentes/colibri-ui/icons/bootstrap-icons.min.css';
-    import './_react-lib/componentes/colibri-ui/colibri-ui.css';
-    import './_react-lib/componentes/react-components.css';
-    ```
-
-- **Apps com Vite e TypeScript** (tablet e totem, submódulo `_lib-react` na raiz): importe `@colibri/react-components`, com um alias no `vite.config` para `_lib-react/componentes/src/index.ts` e o mesmo caminho em `paths` do `tsconfig`. O `dedupe` do Vite e os `paths` de `react` e `react-dom` apontam para o `node_modules` do app, para haver um React só.
+- **Apps com Vite e TypeScript** (tablet, totem e KDS, submódulo `_lib-react` na raiz): importe `@colibri/react-components`, com um alias no `vite.config` para `_lib-react/componentes/src/index.ts` e o mesmo caminho em `paths` do `tsconfig`. O `dedupe` do Vite e os `paths` de `react` e `react-dom` apontam para o `node_modules` do app, para haver um React só.
 - **React:** 18.2 ou 19. Os campos e os botões aceitam `ref` por `forwardRef`, que funciona nas duas.
 - **`QrCode`:** usa o pacote `qrcode-generator`, que o app instala se usar o componente. Os outros componentes só precisam do React.
-- **Pasta `js/`:** gerada do `src/` pelo `pnpm build:js` e conferida pelo CI. Não edite à mão.
 
 ## Como a lib cresce
 

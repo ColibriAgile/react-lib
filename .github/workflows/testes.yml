@@ -1,0 +1,57 @@
+name: Testes
+
+# Formatação, lint, tipos e testes (com o axe) da pasta componentes/ (@colibri/react-components) a cada push na main.
+# O resto da react-lib (a camada antiga com MUI) não passa por aqui. Não publica nada: a versão é o commit do submódulo.
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - 'componentes/**'
+      - '.github/workflows/testes.yml'
+
+# Pushes em sequência na main testam só o último.
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  teste:
+    runs-on: [self-hosted, colibri]
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: componentes
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: componentes/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: componentes/.node-version
+          cache: pnpm
+          cache-dependency-path: componentes/pnpm-lock.yaml
+
+      - name: Instalar
+        run: pnpm install --frozen-lockfile
+
+      - name: Formatação
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Testes Vitest
+        run: pnpm test
