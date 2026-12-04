@@ -359,6 +359,36 @@ pre.log,
     background: var(--cm-scroll-bg);
 }
 .cm-content { padding: 20px 24px 32px; }
+/* Barra de status (opcional; DESIGN.md, seção 5): linha de legenda no pé da .cm-main, fora da área rolável, sobre o
+   plano da página. Só na área principal (a lateral vai até a base), sem faixa, sem borda e sem a versão. */
+.cm-statusbar {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 16px;
+    min-height: 28px;
+    padding: 6px 24px 7px;
+    color: var(--cm-ink-3);
+    background: transparent;
+    font-size: 12px;
+    line-height: 1.3;
+}
+.cm-statusbar__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+}
+.cm-statusbar__item > .bi { font-size: 12px; }
+/* O item longo (caminho, endereço) ocupa o que sobra e corta com reticências; o texto inteiro vai no title. */
+.cm-statusbar__item--grow {
+    display: block;
+    flex: 1 1 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 .cm-content[tabindex="-1"]:focus { outline: none; }
 /* Pular para o conteúdo: primeiro item do Tab, escondido acima da janela até receber o foco. */
 .cm-skip,
@@ -855,6 +885,8 @@ pre.log,
 .cm-cell--main > .cm-cell__text { min-width: 0; }
 .cm-cell--actions { display: flex; justify-content: flex-end; }
 .cm-cell--end { text-align: right; }
+/* Coluna de marca (✓ de sim/não) ou de uma ação no meio da linha: título e conteúdo centralizados. */
+.cm-cell--center { text-align: center; justify-content: center; }
 .cm-cell__title {
     color: var(--cm-ink);
     font-size: 13px;
@@ -874,6 +906,8 @@ pre.log,
 }
 .cm-table__head > .cm-head--indent { padding-left: 28px; }
 .cm-table__head > .cm-cell--end { text-align: right; }
+.cm-table__head > .cm-cell--center { text-align: center; }
+.cm-table__head > .cm-sort.cm-cell--center { justify-content: center; }
 /* Coluna numérica (código, ordem, quantidade, valor, preço): título e valor à direita com .cm-cell--end. No
    título que ordena (.cm-sort.cm-cell--end), a seta vai à esquerda do rótulo, para o texto terminar na mesma
    borda dos números, com ou sem seta. */
@@ -1427,6 +1461,39 @@ label.cm-field__label {
     font-size: 12px;
     white-space: nowrap;
 }
+/* Lista de ajustes com unidade (seção 6, "Lista de ajustes com unidade"): um ajuste por linha,
+ * título e explicação à esquerda, o campo à direita com a unidade unida a ele; o aviso da linha
+ * embaixo, na largura toda. Abaixo de 760 px o campo desce para baixo do texto. O campo tem
+ * 184 px porque, abaixo de 480 px, o campo unido garante 104 px ao campo e a unidade fica com o resto. */
+.cm-settings { display: flex; flex-direction: column; }
+.cm-setting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 24px;
+    padding: 14px 0;
+}
+.cm-setting:first-child { padding-top: 0; }
+.cm-setting:last-child { padding-bottom: 0; }
+.cm-setting + .cm-setting { border-top: 1px solid var(--cm-line); }
+.cm-setting__title {
+    margin: 0;
+    color: var(--cm-ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+.cm-setting__hint {
+    margin: 2px 0 0;
+    color: var(--cm-ink-3);
+    font-size: 12px;
+    line-height: 1.4;
+}
+.cm-setting__control { width: 184px; }
+.cm-setting__control > .cm-input { text-align: right; }
+.cm-setting__extra { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+    .cm-setting { grid-template-columns: minmax(0, 1fr); }
+}
 .cm-check {
     display: inline-flex;
     align-items: center;
@@ -1668,6 +1735,46 @@ input[type="radio"]:disabled { cursor: not-allowed; opacity: .45; }
 .cm-check > input { margin-top: 1px; }
 .cm-check--nested { margin-left: 24px; }
 .cm-check:has(input:disabled) { color: var(--cm-ink-3); cursor: not-allowed; }
+/* Chave liga/desliga: o estado escrito ao lado ("Sim"/"Não"), nunca só a posição. */
+.cm-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--cm-ink);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.35;
+    cursor: pointer;
+}
+.cm-switch > input[type="checkbox"] {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 18px;
+    vertical-align: middle;
+    background-color: var(--cm-line-strong);
+    background-image: radial-gradient(circle, #fff 0 6.5px, transparent 7px);
+    background-size: 18px 18px;
+    background-position: left -1px center;
+    border-color: var(--cm-line-strong);
+    border-radius: 10px;
+    transition: background-color 120ms var(--cm-ease), background-position 120ms var(--cm-ease), border-color 120ms var(--cm-ease), box-shadow 120ms var(--cm-ease);
+}
+.cm-switch > input[type="checkbox"]:hover { border-color: var(--cm-check-hover); }
+.cm-switch > input[type="checkbox"]:checked {
+    background-color: var(--cm-accent);
+    background-image: radial-gradient(circle, #fff 0 6.5px, transparent 7px);
+    background-position: right -1px center;
+    border-color: var(--cm-accent);
+}
+.cm-switch > input[type="checkbox"]:focus-visible { border-color: var(--cm-focus); box-shadow: var(--cm-focus-ring); }
+.cm-switch:has(input:disabled) { color: var(--cm-ink-3); cursor: not-allowed; }
+/* Chave num formulário: o campo que depende de outro fica recuado, e o rótulo apaga com a chave desabilitada. */
+.cm-field--nested { margin-left: 24px; }
+.cm-field:has(.cm-switch > input:disabled) .cm-field__label { color: var(--cm-ink-3); }
+@media (prefers-reduced-motion: reduce) {
+    .cm-switch > input[type="checkbox"] { transition: none; }
+}
 /* Hover e foco repetem o seletor: .cm-btn-group--compact .cm-btn:hover zeraria o min-width e o botão
    de um dígito encolheria sob o mouse, perderia o hover e voltaria a crescer (tremor). */
 .cm-toggles .cm-toggle,

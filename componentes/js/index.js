@@ -36,6 +36,7 @@ export { StoreSelector } from './StoreSelector.js';
 export { CellText, Table } from './Table.js';
 export { Tag, TagFilter, Tags } from './Tag.js';
 export { diasAte, formatarDataHora, formatarDiaDaSemana, formatarHora, formatarTempoRelativo, FUSO_PADRAO, } from './tempo.js';
+export { Switch, SwitchField } from './Switch.js';
 export { ThemeToggle } from './ThemeToggle.js';
 export { ToggleGroup } from './ToggleGroup.js';
 export { formatarSegredo, RecoveryCodes, TEXTOS_CODIGOS_RECUPERACAO_PADRAO, TEXTOS_DUAS_ETAPAS_PADRAO, TwoFactorSetup, } from './TwoFactorSetup.js';

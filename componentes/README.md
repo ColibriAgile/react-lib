@@ -104,6 +104,7 @@ Regras do pacote (ver também o `AGENTS.md` do lib):
 | `Tag`                         | `.cm-tag`            | Estado curto, opção sim/não (`desligada`) e tipo do pedido (`entrega`, `retirada`…)                            |
 | `Input`, `Select`, `Textarea` | `.cm-input`          | Controles de 32 px; `mono` para números e horários                                                             |
 | `Checkbox`                    | `.cm-check`          | Caixa de seleção; `aninhada` para a opção dependente                                                           |
+| `Switch`                      | `.cm-switch`         | Chave liga/desliga com o estado escrito ao lado (`ligado`/`desligado`); nome por `rotulo` ou `aria-labelledby` |
 | `Panel`                       | `.cm-panel`          | Superfície                                                                                                     |
 | `ThemeToggle`, `ScriptTema`   | `.cm-topbar__action` | Tema claro e escuro da barra superior                                                                          |
 
@@ -130,6 +131,7 @@ Regras do pacote (ver também o `AGENTS.md` do lib):
 | `CentavosInput`         | `.cm-input-group`, `.cm-input.cm-mono`       | Dinheiro em centavos, com o "R$" unido; os dígitos entram pela direita; vazio é `null`       |
 | `OneTimeCodeInput`      | `.cm-input.cm-mono`                          | Código de 6 dígitos do app autenticador, com `autocomplete="one-time-code"`                  |
 | `TimeInput`             | `.cm-input.cm-mono`, `.cr-hora`              | Hora em 24 horas (`HH:MM`), com os dois pontos automáticos; confira com `horaValida`         |
+| `SwitchField`           | `.cm-field`, `.cm-switch`                    | Chave num formulário: rótulo acima, estado ao lado, dica opcional; `aninhada` para o campo que depende de outro |
 | `CheckboxGroup`         | `.cm-field`, `.cm-check-list`, `.cm-toggles` | Várias opções com um rótulo só, em lista ou em grupo de alternância (formas, bandeiras, escopos) |
 | `CopyButton`, `CopyableCode` | `.cm-btn--sm`, `.cm-code`, `.cr-copiavel` | Copiar para a área de transferência, com "Copiado" anunciado; o valor em mono com o botão ao lado |
 | `QrCode`                | `.cm-qr`                                     | Código QR em SVG, preto e branco nos dois temas, gerado na hora (`qrcode-generator`)         |

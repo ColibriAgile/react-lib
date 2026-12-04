@@ -133,6 +133,8 @@ export {
     FUSO_PADRAO,
 } from './tempo';
 export type { OpcoesDeTempo } from './tempo';
+export { Switch, SwitchField } from './Switch';
+export type { SwitchFieldProps, SwitchProps } from './Switch';
 export { ThemeToggle } from './ThemeToggle';
 export type { ThemeToggleProps } from './ThemeToggle';
 export { ToggleGroup } from './ToggleGroup';
