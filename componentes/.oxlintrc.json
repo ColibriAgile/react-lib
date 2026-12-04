@@ -17,7 +17,7 @@
   "overrides": [
     {
       "files": ["src/**/*.teste.tsx"],
-      "rules": { "jsx-a11y/label-has-associated-control": "off" }
+      "rules": { "jsx-a11y/control-has-associated-label": "off" }
     }
   ]
 }
