@@ -51,7 +51,7 @@ export function LoginScreen({ logo, nomeProduto, api, hrefSucesso, textos, email
     useEffect(() => {
         campo(emailInicial ? 'senha' : 'email')?.focus();
         // Só ao montar: o foco inicial não acompanha o e-mail digitado.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react/exhaustive-deps
     }, []);
     async function enviar(evento) {
         evento.preventDefault();

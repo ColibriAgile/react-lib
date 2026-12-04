@@ -2,6 +2,10 @@
 
 O que muda em cada versão (tag). Os produtos instalam pela tag; ao subir de versão, leia o que mudou desde a sua.
 
+## Próxima versão
+
+- **Interno:** o lint passou do ESLint para o oxlint, como no tablet e no totem. O `typescript-eslint` não roda com o TypeScript 7, que o Renovate trouxe, e o CI da pasta tinha ficado vermelho. As regras são as mesmas famílias (TypeScript, hooks do React e acessibilidade `jsx-a11y`), e avisos também reprovam (`--deny-warnings`). Nada muda para quem usa a lib.
+
 ## v0.3.0 (2026-12-03)
 
 **Mudança de casa:** a lib passou a morar na pasta `componentes/` da `react-lib`, e as tags passaram a `componentes-vX.Y.Z`. O repositório `colibri-react-components` guarda as versões até a v0.3.0.
