@@ -1,5 +1,5 @@
 // Gerado de src/ por scripts/gerar-js.mjs. Não edite: mude o src e rode `pnpm build:js`.
-import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 function LinkSimples({ href, className, children }) {
     return (_jsx("a", { href: href, className: className, children: children }));
 }
