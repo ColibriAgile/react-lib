@@ -5,6 +5,7 @@ O que muda em cada versão (tag). Os produtos instalam pela tag; ao subir de ver
 ## Próxima versão
 
 - **Interno:** o lint passou do ESLint para o oxlint, como no tablet e no totem. O `typescript-eslint` não roda com o TypeScript 7, que o Renovate trouxe, e o CI da pasta tinha ficado vermelho. As regras são as mesmas famílias (TypeScript, hooks do React e acessibilidade `jsx-a11y`), e avisos também reprovam (`--deny-warnings`). Nada muda para quem usa a lib.
+- **Interno:** a pasta `js/` foi gerada de novo com o TypeScript 7; muda só a ordem dos nomes importados de `react/jsx-runtime`.
 
 ## v0.3.0 (2026-12-03)
 
