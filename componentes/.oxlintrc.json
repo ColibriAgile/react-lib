@@ -5,6 +5,19 @@
   "ignorePatterns": ["js/**", "coverage/**", "galeria/**"],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/exhaustive-deps": "warn"
-  }
+    "react/exhaustive-deps": "warn",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/no-noninteractive-element-interactions": [
+      "warn",
+      {
+        "handlers": ["onClick", "onError", "onLoad", "onMouseDown", "onMouseUp", "onKeyPress", "onKeyDown", "onKeyUp"]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.teste.tsx"],
+      "rules": { "jsx-a11y/label-has-associated-control": "off" }
+    }
+  ]
 }
