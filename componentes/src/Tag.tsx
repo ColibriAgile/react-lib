@@ -47,12 +47,17 @@ export interface TagProps {
     icone?: string;
     /** Texto e números em fonte mono (`.cm-mono`), como horários e códigos. */
     mono?: boolean;
+    /**
+     * Detalhe que aparece ao parar o mouse na etiqueta (`title`), como a lista completa quando a etiqueta mostra "+3".
+     * Complemento: o que a pessoa precisa saber vai no texto da etiqueta ou ao lado dela.
+     */
+    titulo?: string;
 }
 
 /** Etiqueta de estado curto (`.cm-tag`). O estado também vai no texto, nunca só na cor. */
-export function Tag({ children, tom = 'padrao', icone, mono = false }: TagProps) {
+export function Tag({ children, tom = 'padrao', icone, mono = false, titulo }: TagProps) {
     return (
-        <span className={classes(classeDoTom(tom), mono && 'cm-mono')}>
+        <span className={classes(classeDoTom(tom), mono && 'cm-mono')} title={titulo}>
             {icone && <i className={`bi ${icone}`} aria-hidden="true" />}
             {children}
         </span>

@@ -36,6 +36,17 @@ describe('Tag', () => {
         expect(etiqueta.querySelector('i.bi-check-circle-fill')?.getAttribute('aria-hidden')).toBe('true');
         expect(etiqueta.parentElement?.className).toBe('cm-tags');
     });
+
+    it('com titulo, leva o detalhe no title; sem ele, não emite o atributo', () => {
+        const { rerender } = render(
+            <Tag tom="apagada" titulo="Arroz, Feijão, Farofa">
+                +3
+            </Tag>,
+        );
+        expect(screen.getByText('+3').getAttribute('title')).toBe('Arroz, Feijão, Farofa');
+        rerender(<Tag tom="apagada">+3</Tag>);
+        expect(screen.getByText('+3').hasAttribute('title')).toBe(false);
+    });
 });
 
 describe('TagFilter', () => {

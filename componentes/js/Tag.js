@@ -19,8 +19,8 @@ export function classeDoTom(tom) {
     return classes('cm-tag', TONS[tom]);
 }
 /** Etiqueta de estado curto (`.cm-tag`). O estado também vai no texto, nunca só na cor. */
-export function Tag({ children, tom = 'padrao', icone, mono = false }) {
-    return (_jsxs("span", { className: classes(classeDoTom(tom), mono && 'cm-mono'), children: [icone && _jsx("i", { className: `bi ${icone}`, "aria-hidden": "true" }), children] }));
+export function Tag({ children, tom = 'padrao', icone, mono = false, titulo }) {
+    return (_jsxs("span", { className: classes(classeDoTom(tom), mono && 'cm-mono'), title: titulo, children: [icone && _jsx("i", { className: `bi ${icone}`, "aria-hidden": "true" }), children] }));
 }
 /** Lista de etiquetas (`.cm-tags`). */
 export function Tags({ children }) {
