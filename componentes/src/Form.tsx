@@ -67,6 +67,8 @@ export interface PropsDoControle {
     id: string;
     'aria-describedby'?: string;
     'aria-invalid'?: true;
+    /** Presente quando o campo é `obrigatorio`. */
+    'aria-required'?: true;
 }
 
 export interface FieldProps {
@@ -78,6 +80,10 @@ export interface FieldProps {
     erro?: string;
     /** Marca o controle como inválido sem texto embaixo, quando o erro já está num aviso acima (ex.: credencial recusada). */
     invalido?: boolean;
+    /** Campo obrigatório: o rótulo ganha o asterisco (escondido do leitor de tela) e o controle recebe `aria-required`. */
+    obrigatorio?: boolean;
+    /** Classe extra no `.cm-field` (ex.: `cm-field--nested`). */
+    className?: string;
     /** O controle, que recebe `id`, `aria-describedby` e `aria-invalid`. */
     children: (controle: PropsDoControle) => ReactNode;
 }
@@ -91,17 +97,19 @@ export interface FieldProps {
  * </Field>
  * ```
  */
-export function Field({ rotulo, dica, erro, invalido = false, children }: FieldProps) {
+export function Field({ rotulo, dica, erro, invalido = false, obrigatorio = false, className, children }: FieldProps) {
     const id = useId();
     const idDica = dica ? `${id}-dica` : undefined;
     const idErro = erro ? `${id}-erro` : undefined;
     const descricao = [idErro, idDica].filter(Boolean).join(' ') || undefined;
     const controle: PropsDoControle = { id, 'aria-describedby': descricao };
     if (erro || invalido) controle['aria-invalid'] = true;
+    if (obrigatorio) controle['aria-required'] = true;
     return (
-        <div className={classes('cm-field', (erro || invalido) && 'is-invalid')}>
+        <div className={classes('cm-field', (erro || invalido) && 'is-invalid', className)}>
             <label className="cm-field__label" htmlFor={id}>
                 {rotulo}
+                {obrigatorio && <span aria-hidden="true"> *</span>}
             </label>
             {children(controle)}
             {dica && (

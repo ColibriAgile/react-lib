@@ -2,9 +2,9 @@
 
 Lib de componentes React dos admins Colibri (`@colibri/react-components`), sobre o Colibri Design Kit. Leia o README antes de mexer: ele tem o catálogo e as regras.
 
-- **Onde mora:** na pasta `componentes/` da `react-lib`. Nada aqui importa os componentes MUI de fora da pasta, e nada de fora da pasta é alterado por mudanças daqui.
+- **Onde mora:** na pasta `componentes/` da `react-lib`, que é a única parte do repositório: a camada antiga (MUI e DevExtreme) saiu da `main` e vive só na branch `legado-mui`, para consulta. Não há outra cópia do kit: o `colibri-ui/` daqui é a única.
 - **Fluxo:** **NÃO crie tag** (`componentes-vX.Y.Z` ou qualquer outra) **nem suba versão**: a lib não usa tags, versões nem CHANGELOG, e nenhum app resolve a lib por tag ou por npm. Cada mudança é um commit na `main`, com a mensagem dizendo o que muda para quem usa. Os apps recebem a mudança subindo o ponteiro do submódulo da react-lib. Mudança que quebra quem usa é avisada na sala do time e ajustada nos apps na hora.
-- **O que entra aqui:** só componente genérico, que serve a qualquer produto. Regra de negócio de um produto (um enum, um limite ou um formato do contrato dele) fica no repositório do produto, montada com as peças daqui.
+- **O que entra aqui:** componente genérico, que serve a qualquer produto, e os utilitários que normalizam o comportamento comum dos apps (`src/utilitarios/`: cliente REST, login, carregamento, formulário, validação, formatos). Utilitário recebe tudo por parâmetro (cliente HTTP, destino do 401, textos): nada de endpoint, rota ou formato de usuário de um app, e nenhuma dependência externa nova sem combinar. Regra de negócio de um produto (um enum, um limite ou um formato do contrato dele) fica no repositório do produto, montada com as peças daqui.
 - **Regras do código:**
   - textos entram por props, em português, sem biblioteca de i18n; a lib não importa `next`;
   - props novas são opcionais ou têm valor padrão;

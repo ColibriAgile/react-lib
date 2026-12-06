@@ -1,7 +1,14 @@
 export { AddressFields, ENDERECO_VAZIO, TEXTOS_ENDERECO_PADRAO, UFS } from './AddressFields';
 export type { AddressFieldsProps, CampoDoEndereco, EnderecoDoFormulario, TextosEndereco } from './AddressFields';
 export { AppShell } from './AppShell';
-export type { AppShellProps, ItemNavegacao, LinkDoShellProps, TextosAppShell } from './AppShell';
+export type {
+    AppShellProps,
+    EntradaNavegacao,
+    ItemNavegacao,
+    LinkDoShellProps,
+    SecaoNavegacao,
+    TextosAppShell,
+} from './AppShell';
 export { Breadcrumb } from './Breadcrumb';
 export type { BreadcrumbProps, ItemDaTrilha, LinkDaTrilhaProps } from './Breadcrumb';
 export { Button } from './Button';
@@ -156,3 +163,26 @@ export { UserMenu } from './UserMenu';
 export type { UserMenuProps } from './UserMenu';
 export { ROTULOS_ACESSO_PADRAO, SITUACOES_ACESSO, TOM_DO_ACESSO, UserStatusTag } from './UserStatusTag';
 export type { SituacaoAcesso, UserStatusTagProps } from './UserStatusTag';
+export { Drawer } from './Drawer';
+export type { DrawerProps } from './Drawer';
+export { colunasEscondidas, DataTable, DataTablePage, TEXTOS_TABELA_DADOS_PADRAO, useDataTable } from './DataTable';
+export type {
+    AcaoDaPagina,
+    ColunaDados,
+    DataTablePageProps,
+    DataTableProps,
+    DataTableState,
+    SelecaoTabela,
+    TextosTabelaDados,
+    UseDataTableOptions,
+    ValorDeColuna,
+} from './DataTable';
+export { ErrorBoundary } from './ErrorBoundary';
+export type { ErrorBoundaryProps } from './ErrorBoundary';
+export { LoadingOverlay } from './LoadingOverlay';
+export type { LoadingOverlayProps } from './LoadingOverlay';
+export { TEXTOS_TOAST_PADRAO, ToastProvider, useToast } from './Toast';
+export type { OpcoesToast, TextosToast, TomToast, ToastProviderProps, UseToast } from './Toast';
+export { TopbarMenu } from './TopbarMenu';
+export type { OpcaoTopbarMenu, TopbarMenuProps } from './TopbarMenu';
+export * from './utilitarios';

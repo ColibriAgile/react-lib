@@ -1,10 +1,10 @@
 # @colibri/react-components
 
-Os componentes React dos admins Colibri, sobre o Colibri Design Kit, organizados em design atômico. Cada produto monta as telas com o que está aqui e deixa no próprio repositório só o que tem regra de negócio dele (no Colibri Delivery, por exemplo, os horários, as faixas de entrega e o pedido ficam no `@delivery/ui`).
+Os componentes React dos admins Colibri, sobre o Colibri Design Kit, organizados em design atômico, e os utilitários que normalizam o que todo app repete (chamadas REST, login, carregamento, formulário, formatos). Cada produto monta as telas com o que está aqui e deixa no próprio repositório só o que tem regra de negócio dele (no Colibri Delivery, por exemplo, os horários, as faixas de entrega e o pedido ficam no `@delivery/ui`).
 
 ## Como usar
 
-A lib mora na pasta `componentes/` da [react-lib](https://github.com/ColibriAgile/react-lib), ao lado dos componentes MUI dela, sem depender deles. Ela chega aos apps pelo **submódulo da react-lib**, o mesmo que traz o resto da react-lib.
+A react-lib é só esta lib: a pasta `componentes/` do repositório [react-lib](https://github.com/ColibriAgile/react-lib). Ela chega aos apps pelo **submódulo da react-lib**. A camada antiga (MUI e DevExtreme, em JavaScript) saiu da `main`: quem ainda precisa dela aponta o submódulo para a branch `legado-mui`, só para consulta, e migra para esta com a tabela de "Migrar de um app com a camada antiga".
 
 **Não há tags, versões nem pacote no npm.** A versão que o app usa é o commit para onde o submódulo aponta. O que mudou fica no histórico de commits da pasta (`git log -- componentes`).
 
@@ -21,25 +21,34 @@ A lib mora na pasta `componentes/` da [react-lib](https://github.com/ColibriAgil
 - Variação de um componente que já existe entra como prop nova, opcional, no componente daqui, nunca como cópia no produto.
 - Componente novo entra no catálogo, no nível dele, com teste e exemplo.
 
-## Peças que a react-lib também tem
+## Migrar de um app com a camada antiga
 
-**Proposta, a combinar com quem mantém a `colibri-ui/` da react-lib.** Onze peças existem aqui e na react-lib. As duas convivem: nada da react-lib é apagado nem trocado por esta pasta, e os apps que já usam a versão de lá continuam com ela. A tabela diz qual usar em código novo.
+Os apps do Create React App (`cl.adm`, `mkt`, `mkt.a`, `rev`, `hub`) usam a camada antiga, que ficou na branch `legado-mui` da react-lib. Eles seguem nela até migrar, e migram direto para o Vite, importando daqui com o alias de "Como usar". Cada peça antiga tem destino:
 
-| Peça | Aqui | Na react-lib | Em código novo |
-|---|---|---|---|
-| Senha | `PasswordInput`, `ChangePasswordForm`, `RequirementList` | `colibri-ui/auth/PasswordInput`, `PasswordField`, `RedefinirSenha` | daqui |
-| Campo | `Field` e os controles | `colibri-ui/FormField` | daqui |
-| Diálogo | `Dialog`, `ConfirmDialog`, `ReasonDialog` | `Modal`, `ModalConfirmacao` | daqui |
-| Máscaras | `CnpjInput`, `CepInput`, `TelefoneInput`, `CentavosInput`, `TimeInput` | `Mascaras`, `InputValor`, `InputCodigo` | daqui |
-| Tema | `ThemeToggle`, `ScriptTema` | `colibri-ui/ThemeMode`, `LibThemeToggle` | daqui; a chave `cm-theme` é a mesma nas duas |
-| Shell | `AppShell`, `Breadcrumb` | `colibri-ui/shell/AppShell` | daqui, quando receber as seções na lateral, que só a de lá tem |
-| Tabela | `Table` (listas simples) | `colibri-ui/Tabela` (TanStack, rolagem virtual, filtros) | lista simples daqui; muitos dados, a de lá |
-| Avisos | `Notice`, `Alert` (aviso fixo) | `colibri-ui/Toast`, `Notificacao` | aviso fixo daqui; toast, o de lá até existir aqui |
-| Gaveta | não tem | `colibri-ui/Drawer` | a de lá até existir aqui |
-| Entrada | `LoginScreen` (só a tela) | `colibri-ui/auth/LoginPage`, `Login` (com a chamada à API) | a tela daqui; a de lá pode usá-la por dentro |
-| Carregando e validação | `Loading`, `EmptyState`, `formatos` | `Loading`, `LoadingOverlay`, `Validator` | qualquer uma |
+| Camada antiga | Aqui |
+| --- | --- |
+| `Modal`, `ModalConfirmacao`, `ModalTitulo` | `Dialog`, `ConfirmDialog`, `ReasonDialog` |
+| `Login`, `colibri-ui/auth/LoginPage`, `AuthLayout` | `LoginScreen` |
+| `PasswordField`, `colibri-ui/auth/PasswordInput` | `PasswordInput` |
+| `RedefinirSenha`, `Esqueci`, `ForgotPasswordPage` | **sem equivalente** (ver "Lacunas") |
+| `colibri-ui/FormField`, `fieldProps` | `Field` (`rotulo`, `erro`, `dica`, `obrigatorio`) |
+| `colibri-ui/SwitchField` | `SwitchField` |
+| `Mascaras`, `InputValor`, `InputCodigo`, `InputConversao` | `CnpjInput`, `CepInput`, `TelefoneInput`, `CentavosInput`, `OneTimeCodeInput`, `TimeInput` |
+| `Loading`, `LoadingCircular`, `LoadingButton` | `Loading`, `Button` |
+| `colibri-ui/LoadingOverlay`, `LoadingContext` | `LoadingOverlay ativo={…}`, `LoadingProvider` e `useLoading` |
+| `Notificacao`, `NotificacaoContext`, `Alerta` | `ToastProvider`, `useToast` |
+| `AlertaErro`, `AlertaSucesso`, `PainelMsg` | `Alert`, `Notice` |
+| `ErrorBoundary` | `ErrorBoundary` |
+| `colibri-ui/Drawer` | `Drawer` |
+| `colibri-ui/Tabela`, `TabelaPage` | `DataTable`, `DataTablePage` (sem rolagem virtual) |
+| `colibri-ui/shell/AppShell`, `header/*`, `PageTemplate` | `AppShell` (com `SecaoNavegacao`), `UserMenu`, `Page`, `Section` |
+| `colibri-ui/shell/TopbarMenu` | `TopbarMenu` |
+| `colibri-ui/ThemeMode`, `LibThemeToggle` | `ThemeToggle`, `ScriptTema` (a chave `cm-theme` é a mesma) |
+| `Api`, `context/AuthContext` | `criarApi`, `AuthProvider` e `useAuth` |
+| `Util`, `Validator`, `cnpjValido`, `hooks/useForm`, `hooks/useDimensions` | formatadores, `validar`, `cnpjValido` de `formatos`, `useFormulario`, `useDimensoes` |
+| `ThemeContext`, `@nui/mui-theme`, `hooks/useClasses`, `useTableHeight`, `GridPage`, `LigthTooltip`, `muiCompat`, DevExtreme | **descartados**: dependem de MUI ou DevExtreme, e o kit os substitui |
 
-Regra para o que vier depois: componente visual genérico nasce aqui, com textos por props e o `Link` recebido do app; o que depende de MUI, de `react-i18next` ou da API do produto fica na react-lib, fora desta pasta.
+**Lacunas** (nada aqui ainda, por decisão de produto ou por falta de uso): "esqueci a senha" e a troca de senha por token do e-mail; rolagem virtual de milhares de linhas na tabela; `formatarIdInstalacao` e `formatarCodigoAtivacao` são regra do Colibri e estão nos utilitários só porque os apps cloud os usam.
 
 ## Base visual
 
@@ -128,6 +137,12 @@ Regras do pacote (ver também o `AGENTS.md` do lib):
 | `Cards`                                           | `.cm-cards`                                                              | Resumo de poucos fatos, só na página inicial; aceita o `Link` do app                                    |
 | `FormPanel`, `FormActions`, `FormRow`, `Fieldset` | `.cm-panel.cm-form`, `.cm-form__actions`, `.cm-form-row`, `.cm-fieldset` | Formulário de um grupo de configurações, com campos lado a lado, divisões e o Salvar do grupo no fim    |
 | `Table`                                           | `.cm-table`                                                              | Tabela com colunas em `--cm-cols`, ordenação de uma seta, colunas numéricas à direita, ações e vazio; `rodape` para a paginação |
+| `DataTable`, `DataTablePage`, `useDataTable` | `.cm-table`, `.cr-dtabela__*` | Tabela com os dados no cliente: busca sem acento, ordenação (vazio no fim), filtro de cabeçalho com contagem, seleção, linha expansível, duplo clique e colunas que somem pela largura (o valor vai para o detalhe). Mesma grade da `Table`: use esta com os dados todos no app, a `Table` quando o servidor ordena e pagina. `DataTablePage` junta a barra (busca, contagem, atualizar, exportar, ações) e a tabela |
+| `ToastProvider`, `useToast` | `.cr-toast` (o kit não tem o toast) | Aviso passageiro no canto superior direito. Provider uma vez na raiz; `useToast()` dá `sucesso`, `aviso`, `erro`, `info`, `notificar`, `fechar` e `limpar`. Sucesso, aviso e info somem em 6 s (o tempo para com o mouse ou o foco em cima); o erro fica até fechar e é anunciado como `alert`. Até 4 ao mesmo tempo (`maximo`). Texto do fechar em `textos` (`TEXTOS_TOAST_PADRAO`) |
+| `ErrorBoundary` | `.cm-error` (via `ErrorCard`) | Barreira de erro de renderização: mostra o `ErrorCard` em vez de página em branco. `fallback` (elemento ou função com `tentarDeNovo`), `aoErrar(erro, info)` para o log, `chavesDeRedefinicao` para tentar de novo quando a rota muda, `mostrarDetalhes` para a pilha |
+| `Drawer` | `.cm-drawer`, `.cr-drawer__titulo` | Painel lateral da direita (lista de notificações, detalhe de um registro). Aberto: foco no fechar, Tab preso, Esc fecha e o foco volta a quem abriu. Sempre montado para animar a saída; fechado é inerte e `aria-hidden`. `acoes` no cabeçalho. Sem fundo escurecido, e clicar fora não fecha |
+| `LoadingOverlay` | `.cr-loading-overlay` (o kit não tem) | Carregamento bloqueante sobre a página, ligado por `ativo` (o app liga ao estado de carregamento dele). Cobre os cliques, não o Tab. Para uma área só, use `Loading` |
+| `TopbarMenu` | `.cm-topbar__action`, `.cm-menu--float`, `.cr-menu__opcao` | Ação da barra superior que abre uma lista de opções que chamam uma função (trocar de loja ou de ambiente); Esc e clique fora fecham com o foco no botão |
 | `RecordView`, `RecordBlock`, `RecordSection`     | `.cm-record`, `.cr-ficha`                                                | Ficha do registro, só leitura: blocos de pares rótulo e valor, a mídia à direita e seções embaixo       |
 | `ReasonDialog`                                    | `.cm-dialog`, `.cr-contador`                                             | Confirmação que exige motivo (suspender, devolver), com contador e o mínimo do schema `Motivo`          |
 | `AddressFields`                                   | `.cm-form-row`, `.cr-endereco`                                           | Campos do `Endereco` dos contratos: CEP e logradouro; número e complemento; bairro, cidade e UF          |
@@ -148,8 +163,27 @@ Regras do pacote (ver também o `AGENTS.md` do lib):
 
 | Componente    | Classe      | Para quê                                                                                             |
 | ------------- | ----------- | ---------------------------------------------------------------------------------------------------- |
-| `AppShell`    | `.cm-shell` | Lateral, barra superior e área de conteúdo, com o pular para o conteúdo; aceita o `Link` do app      |
+| `AppShell`    | `.cm-shell` | Lateral, barra superior e área de conteúdo, com o pular para o conteúdo; aceita o `Link` do app, **seções que recolhem na lateral, aviso global (`aviso`), lateral recolhida lembrada (`lembrarRecolhida`) e a troca de página de apps de página única (`chavePagina`)** |
 | `LoginScreen` | `.cm-login` | Tela de entrada dos fronts: o app passa o logo, o nome do produto, a URL da API de login e o destino |
+
+### Utilitários
+
+Não são componentes visuais: normalizam o que todo app repete. Ficam em `src/utilitarios/`, sem dependência externa (nem axios, moment, uuid, latinize, react-promise-tracker ou i18next).
+
+| Peça | O que faz |
+| --- | --- |
+| `criarApi({ cliente, aoNaoAutorizado?, rastrear?, aoErrar? })` | Chamadas REST (`get`, `del`, `post`, `put`, `enviarArquivo`, `enviarBlob`, `executar`) sobre o cliente HTTP do app (axios ou outro, no formato de requisição e resposta do axios). Nunca lança: devolve a resposta do erro (ou `undefined` sem rede). No 401 chama `aoNaoAutorizado`; sem ele, vai para `/`. Por padrão passa cada requisição pelo `rastreadorPadrao`, que o `LoadingProvider` observa; o argumento `comCarregamento = false` pula o rastreio |
+| `isSucesso`, `isErro`, `isLoading` | Classificam a resposta: sucesso é 200/201/202/204; erro é qualquer outro status; `loading` é o estado montado pelo app |
+| `LoadingProvider`, `useLoading()` | `carregando` é verdadeiro enquanto há requisição rastreada ou `definirCarregando(true)` à mão. `criarRastreador()` cria um rastreador isolado (testes, ou área com carregamento próprio) |
+| `AuthProvider`, `useAuth()` | Quem está logado (`autenticado`, `usuario`), se o login deve aparecer (`mostrarLogin`) e as ações `entrar(usuario)`, `sair()`, `pedirLogin(aoEntrar?)`. Não conhece endpoint nem formato de usuário: o app faz o login e informa o resultado. `usuarioInicial` começa autenticado |
+| `useFormulario(valoresIniciais, { mensagens? })` | Valores e validação por referência: `registrarCampo(elemento, regras)` no `ref`, `aoMudar`/`aoMarcar`/`aoDefinir`, `aoEnviar(callback)` (valida os campos habilitados, mostra `erros`, foca o primeiro com erro), `temErro`, `limpar`, `limparErros`, `removerCampo(s)` |
+| `validar(valores, nome, regras)`, `mensagemDeErro`, `MENSAGENS_VALIDACAO_PADRAO` | Regras: `obrigatorio`, `email`, `cnpj`, `url`, `tamanhoMinimo`, `tamanhoMaximo`, `temNumero`, `temMaiuscula`, `temEspecial`, `versao`, `cname`, `igualA`. Devolve o código do primeiro erro; o texto vem de `mensagens` (padrão em português, `{tam}` nas de tamanho) |
+| `useDimensoes()` | Largura e altura da janela, atualizadas no `resize` |
+| `formatarDataBR`, `formatarDataHoraBR`, `formatarDataHoraSegundosBR` | `DD/MM/AAAA`, com hora, com segundos. Aceitam texto ISO, `Date` e número; `{ fusoHorario }` escolhe o fuso (`'UTC'` para não converter). Vazio ou inválido devolve `null` |
+| `formatarPreco`, `formatarPrecoSemMoeda`, `formatarPrecoZero`, `formatarQuantidade`, `arredondar` | Números em pt-BR e arredondamento sem erro de ponto flutuante. Dinheiro em centavos é o `formatarCentavos` de `formatos` |
+| `semAcento`, `idCurto`, `agruparComHifen`, `formatarIdInstalacao`, `formatarCodigoAtivacao` | Texto para busca, id curto aleatório de 8 hex e os códigos do Colibri em grupos |
+
+CNPJ, telefone, CEP e hora continuam em `formatos` (`formatarCnpj`, `cnpjValido`, `soDigitos`…).
 
 ## Exemplos
 
@@ -281,6 +315,30 @@ const paginacao = usePaginacaoPorCursor();
 - **No rodapé da tabela:** a faixa espelha o cabeçalho (o mesmo fundo, o mesmo divisor e o mesmo recuo).
 - **Uma página só:** com a primeira página e sem próxima, a paginação e o rodapé somem.
 - **Carregando:** os botões ficam desabilitados e a navegação fica `aria-busy`. O número da página é anunciado ao leitor de tela quando muda.
+
+## Tabela com os dados no cliente
+
+```tsx
+const colunas: ColunaDados<Loja>[] = [
+    { chave: 'nome', titulo: 'Nome', principal: true, valor: (l) => l.nome, celula: (l) => l.nome },
+    { chave: 'plano', titulo: 'Plano', largura: '120px', valor: (l) => l.plano, filtro: true, prioridadeOcultar: 1, celula: (l) => l.plano },
+    { chave: 'pedidos', titulo: 'Pedidos', numerica: true, largura: '100px', valor: (l) => l.pedidos, celula: (l) => l.pedidos },
+];
+
+<DataTablePage
+    rotulo="Lojas"
+    colunas={colunas}
+    itens={lojas}
+    chave={(l) => l.id}
+    acoes={[{ texto: 'Nova loja', aoClicar: abrir, principal: true }]}
+    aoAtualizar={recarregar}
+    aoExportar={(itens, colunas) => baixarPlanilha(itens, colunas)}
+/>
+```
+
+- **Sem rolagem virtual:** os dados vão inteiros ao DOM, o que serve até alguns milhares de linhas. Para mais, use a `Table` com `Pagination`.
+- **Filtro de cabeçalho:** compara por igualdade, então vale para valores primitivos. Para datas, devolva texto (ISO) em `valor` quando a coluna tiver `filtro`.
+- **`Field`:** aceita `obrigatorio` (asterisco só no visual, `aria-required` no controle) e `className`.
 
 ## Ficha do registro e ação com motivo
 
@@ -502,6 +560,12 @@ export function LayoutPrivado({ operador, children }) {
 
 - **Níveis:** do mais alto ao mais próximo (ex.: Lojas › Bella Massa · Centro, na página Editar). O título continua sendo o `h1` da barra.
 - **Fora da barra:** o `Breadcrumb` também funciona sozinho, no conteúdo, com a página atual em `atual`.
+
+- **Seções na lateral:** `itensNavegacao` aceita itens soltos e seções (`{ id, rotulo, itens }`), misturados na ordem da lateral. O título da seção é um botão (`aria-expanded`) que recolhe e abre a lista; nasce aberta. O app calcula o `ativo` de cada item (sem dependência de roteador).
+- **`aviso`:** o aviso global (`cm-banner`) no topo da área de rolagem, abaixo da barra superior.
+- **`lembrarRecolhida`:** grava a lateral recolhida em `localStorage` (`cm-shell-collapsed`) e restaura depois da hidratação, sem animação. Só acima de 920 px. Padrão `false`.
+- **`chavePagina`:** em app de página única o shell não remonta a cada rota; quando a chave muda, a lateral sobreposta fecha e a rolagem volta ao topo. Em app com página por rota (Next), não precisa.
+- **`TopbarMenu`** nas `acoes`, antes do tema e do usuário: `<TopbarMenu rotulo="Loja" texto={loja.nome} icone="bi-shop" opcoes={lojas.map((l) => ({ chave: l.id, rotulo: l.nome, selecionada: l.id === loja.id, aoEscolher: () => trocar(l.id) }))} />`.
 
 ## Páginas de erro
 

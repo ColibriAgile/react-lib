@@ -677,3 +677,275 @@ textarea.cm-input {
         white-space: nowrap;
     }
 }
+
+/* Toast (ToastProvider) --------------------------------------------------------------------------------------------
+ * O kit não tem o toast. Pilha no canto superior direito, abaixo da barra superior (56 px); cada toast é uma superfície
+ * com o ícone colorido pelo estado, a mensagem e o fechar. A pilha não captura cliques fora dos toasts. */
+.cr-toast-pilha {
+    position: fixed;
+    top: 64px;
+    right: 16px;
+    z-index: var(--cm-layer-toast, 2000);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+.cr-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: min(380px, calc(100vw - 32px));
+    padding: 12px 8px 12px 14px;
+    color: var(--cm-ink);
+    background: var(--cm-surface);
+    border: 1px solid var(--cm-line);
+    border-radius: var(--cm-radius);
+    box-shadow: var(--cm-shadow-menu);
+    font-size: 13px;
+    line-height: 1.4;
+    pointer-events: auto;
+}
+.cr-toast > .bi {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    font-size: 16px;
+    line-height: 1;
+}
+.cr-toast--sucesso > .bi {
+    color: var(--cm-success);
+}
+.cr-toast--aviso > .bi {
+    color: var(--cm-warning);
+}
+.cr-toast--erro > .bi {
+    color: var(--cm-danger);
+}
+.cr-toast--info > .bi {
+    color: var(--cm-accent-ink);
+}
+.cr-toast__corpo {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.cr-toast__titulo {
+    font-size: 13px;
+    font-weight: 600;
+}
+.cr-toast__detalhes {
+    color: var(--cm-ink-2);
+    font-size: 12px;
+}
+.cr-toast .cm-icon-btn {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    margin: -4px 0 -4px auto;
+    font-size: 13px;
+}
+
+/* Drawer ------------------------------------------------------------------------------------------------------------
+ * O .cm-drawer do kit estiliza o título como `h5`; o componente usa `h2` (a gaveta é um diálogo, e o título é o
+ * primeiro cabeçalho dele), então a mesma aparência vem por classe. */
+.cm-drawer__head .cr-drawer__titulo {
+    margin: 0;
+    color: var(--cm-ink);
+    font-family: var(--cm-font);
+    font-size: 16px;
+    font-weight: 650;
+}
+
+/* LoadingOverlay ----------------------------------------------------------------------------------------------------
+ * O kit não tem o carregamento bloqueante. Véu sobre a página inteira, acima de diálogos e gaveta, com o indicador no
+ * centro. O véu é a superfície do tema com 60% de opacidade, que segue o tema claro e o escuro sozinha. */
+.cr-loading-overlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: calc(var(--cm-layer-modal, 1900) + 10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.cr-loading-overlay::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--cm-surface);
+    opacity: 0.6;
+}
+.cr-loading-overlay__caixa {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    color: var(--cm-ink-2);
+    background: var(--cm-surface);
+    border: 1px solid var(--cm-line);
+    border-radius: var(--cm-radius);
+    box-shadow: var(--cm-shadow-menu);
+    font-size: 13px;
+}
+.cr-loading-overlay__caixa > .bi {
+    color: var(--cm-accent-ink);
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* ErrorBoundary: os detalhes técnicos (opcionais) abaixo do cartão de erro. */
+.cr-erro-detalhes {
+    max-width: 640px;
+    margin: 16px auto 0;
+    color: var(--cm-ink-2);
+    font-size: 12px;
+}
+.cr-erro-detalhes pre {
+    overflow: auto;
+    margin: 8px 0 0;
+    padding: 12px;
+    white-space: pre-wrap;
+    background: var(--cm-surface);
+    border: 1px solid var(--cm-line);
+    border-radius: var(--cm-radius);
+}
+
+/* DataTable, DataTablePage ------------------------------------------------------------------------------------------
+ * Mesma grade da Table (.cm-table, --cm-cols). O kit não tem a coluna de caixa de seleção/seta, o cabeçalho com filtro
+ * nem o detalhe das colunas escondidas; isso é o que as classes abaixo acrescentam. */
+.cr-dtabela__cab {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+.cr-dtabela__cab.cm-cell--end {
+    justify-content: flex-end;
+}
+.cr-dtabela__cab > .cm-sort.cm-cell--end {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+}
+/* Caixa de seleção e seta da linha expansível: coluna fixa de 40 px (a mesma que o cálculo de largura reserva). */
+.cr-dtabela__fixa {
+    display: flex;
+    align-items: center;
+}
+/* Filtro de cabeçalho: ícone discreto ao lado do título, aceso quando há valores marcados; a lista abre logo abaixo. */
+.cr-dtabela__filtro {
+    position: relative;
+    display: inline-flex;
+}
+.cr-dtabela__filtro-botao {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+    color: var(--cm-ink-3);
+}
+.cr-dtabela__filtro-botao.is-active {
+    color: var(--cm-accent-ink);
+}
+.cr-dtabela__filtro-lista {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: var(--cm-layer-dropdown, 1050);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 200px;
+    max-height: 320px;
+    margin-top: 4px;
+    padding: 8px;
+    overflow: auto;
+    color: var(--cm-ink);
+    background: var(--cm-surface);
+    border: 1px solid var(--cm-line);
+    border-radius: var(--cm-radius);
+    box-shadow: var(--cm-shadow-menu);
+    font-size: 13px;
+    font-weight: 400;
+}
+.cr-dtabela__filtro-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: var(--cm-radius-sm);
+    cursor: pointer;
+}
+.cr-dtabela__filtro-item:hover {
+    background: var(--cm-hover);
+}
+.cr-dtabela__filtro-item > span:first-of-type {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+/* Detalhe da linha (botão "…"): pares título/valor das colunas que não couberam. */
+.cr-dtabela__detalhe {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 6px 16px;
+    align-items: center;
+    margin: 0;
+}
+.cr-dtabela__detalhe > dt {
+    color: var(--cm-ink-2);
+    font-size: 12px;
+    font-weight: 600;
+}
+.cr-dtabela__detalhe > dd {
+    min-width: 0;
+    margin: 0;
+    font-size: 13px;
+}
+.cr-dtabela .cm-icon-btn.is-active {
+    color: var(--cm-accent-ink);
+    background: var(--cm-accent-soft);
+}
+/* O cabeçalho continua no topo quando a página rola. */
+.cr-dtabela .cm-table__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+/* Opção do TopbarMenu ------------------------------------------------------------------------------------------------
+ * O kit estiliza só links dentro do .cm-menu (.cm-menu > li > a); a opção do TopbarMenu é um botão, porque chama uma
+ * função em vez de navegar. Mesma cara do link: altura, recuo, cor, hover, e a opção em uso (li.is-active) em destaque. */
+.cr-menu__opcao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 32px;
+    padding: 0 10px;
+    color: var(--cm-ink);
+    background: transparent;
+    border: 0;
+    border-radius: var(--cm-radius-sm);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+}
+.cr-menu__opcao:hover,
+.cr-menu__opcao:focus-visible {
+    background: var(--cm-accent-soft);
+}
+.cm-menu > li.is-active > .cr-menu__opcao {
+    color: var(--cm-accent-ink);
+    font-weight: 600;
+}

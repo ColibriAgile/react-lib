@@ -2,6 +2,7 @@
 
 import {
     useEffect,
+    useId,
     useRef,
     useState,
     useSyncExternalStore,
@@ -19,6 +20,25 @@ export interface ItemNavegacao {
     /** Classe do ícone sem o prefixo `bi ` (ex.: `bi-house-door`). */
     icone: string;
     ativo: boolean;
+}
+
+/**
+ * Grupo de itens na lateral, com um título que recolhe e abre a lista (`cm-nav__section`). Fica aberto ao montar; o
+ * título é um botão com `aria-expanded`. A lista recolhida só é escondida (`hidden`): a largura da lateral continua
+ * contando o rótulo mais longo.
+ */
+export interface SecaoNavegacao {
+    /** Identifica a seção (ex.: `administracao`). */
+    id: string;
+    rotulo: string;
+    itens: ItemNavegacao[];
+}
+
+/** Um item solto ou uma seção, na ordem em que aparecem na lateral. */
+export type EntradaNavegacao = ItemNavegacao | SecaoNavegacao;
+
+function ehSecao(entrada: EntradaNavegacao): entrada is SecaoNavegacao {
+    return 'itens' in entrada;
 }
 
 export interface TextosAppShell {
@@ -44,7 +64,8 @@ export interface AppShellProps {
     nomeApp: string;
     hrefInicio: string;
     tituloPagina: string;
-    itensNavegacao: ItemNavegacao[];
+    /** Itens soltos e seções (`SecaoNavegacao`), misturados na ordem da lateral. */
+    itensNavegacao: readonly EntradaNavegacao[];
     versao: string;
     textos: TextosAppShell;
     acoes: ReactNode;
@@ -61,6 +82,89 @@ export interface AppShellProps {
      * (`Breadcrumb`), com link para voltar. Na tela estreita, sobra só o de cima, como seta de voltar.
      */
     trilha?: readonly ItemDaTrilha[];
+    /**
+     * Aviso global (ex.: `<div class="cm-banner cm-banner--warning">…</div>`), no topo da área de rolagem, abaixo da
+     * barra superior e rolando com a página.
+     */
+    aviso?: ReactNode;
+    /**
+     * Lembra, no `localStorage` (chave `cm-shell-collapsed`), se a lateral larga ficou recolhida, e a restaura sem
+     * animação depois da hidratação (o 1º render é sempre o aberto). Só vale acima de 920 px. Padrão: `false`.
+     */
+    lembrarRecolhida?: boolean;
+    /**
+     * Identifica a página atual (ex.: o caminho da rota). Quando muda, a lateral sobreposta fecha e a área de rolagem
+     * volta ao topo, para apps de página única, em que o shell não é remontado a cada rota. Opcional.
+     */
+    chavePagina?: string;
+}
+
+const CHAVE_RECOLHIDA = 'cm-shell-collapsed';
+
+function lerRecolhidaGravada(): boolean {
+    try {
+        return localStorage.getItem(CHAVE_RECOLHIDA) === '1';
+    } catch {
+        return false;
+    }
+}
+
+function gravarRecolhida(valor: boolean) {
+    try {
+        localStorage.setItem(CHAVE_RECOLHIDA, valor ? '1' : '0');
+    } catch {
+        // Preferência de conveniência: sem armazenamento, vale só nesta visita.
+    }
+}
+
+interface ItemDaLateralProps {
+    item: ItemNavegacao;
+    link: ComponentType<LinkDoShellProps>;
+    aoNavegar: () => void;
+}
+
+function ItemDaLateral({ item, link: Link, aoNavegar }: ItemDaLateralProps) {
+    return (
+        <Link
+            className={item.ativo ? 'cm-nav__link is-active' : 'cm-nav__link'}
+            href={item.href}
+            aria-current={item.ativo ? 'page' : undefined}
+            onClick={aoNavegar}
+        >
+            <i className={`bi ${item.icone}`} aria-hidden="true" />
+            <span>{item.rotulo}</span>
+        </Link>
+    );
+}
+
+interface SecaoDaLateralProps {
+    secao: SecaoNavegacao;
+    link: ComponentType<LinkDoShellProps>;
+    aoNavegar: () => void;
+}
+
+function SecaoDaLateral({ secao, link, aoNavegar }: SecaoDaLateralProps) {
+    const [aberta, setAberta] = useState(true);
+    const idLista = useId();
+    return (
+        <div className={aberta ? 'cm-nav__section is-open' : 'cm-nav__section'}>
+            <button
+                type="button"
+                className="cm-nav__section-toggle"
+                aria-expanded={aberta}
+                aria-controls={idLista}
+                onClick={() => setAberta(!aberta)}
+            >
+                <span>{secao.rotulo}</span>
+                <i className="bi bi-chevron-down" aria-hidden="true" />
+            </button>
+            <div className="cm-nav__list" id={idLista} hidden={!aberta}>
+                {secao.itens.map((item) => (
+                    <ItemDaLateral key={item.href} item={item} link={link} aoNavegar={aoNavegar} />
+                ))}
+            </div>
+        </div>
+    );
 }
 
 function LinkSimples({ children, ...props }: LinkDoShellProps) {
@@ -118,6 +222,9 @@ export function AppShell({
     link: Link = LinkSimples,
     paginaInicial = false,
     trilha = [],
+    aviso,
+    lembrarRecolhida = false,
+    chavePagina,
 }: AppShellProps) {
     const estreita = useSyncExternalStore(assinarLargura, lerEstreita, larguraDoServidor);
     const [aberta, setAberta] = useState(false);
@@ -128,6 +235,7 @@ export function AppShell({
     const botaoRecolherRef = useRef<HTMLButtonElement>(null);
     const focoPendente = useRef<AlvoFoco | null>(null);
     const shellRef = useRef<HTMLDivElement>(null);
+    const areaRolagemRef = useRef<HTMLElement>(null);
     const [larguraMedida, setLarguraMedida] = useState<number | null>(null);
     const [medindo, setMedindo] = useState(false);
 
@@ -145,6 +253,7 @@ export function AppShell({
         if (estreita === false) {
             focoPendente.current = 'recolher';
             setRecolhida(false);
+            if (lembrarRecolhida) gravarRecolhida(false);
             return;
         }
         if (aberta) {
@@ -163,6 +272,7 @@ export function AppShell({
         if (recolhida) {
             focoPendente.current = 'recolher';
             setRecolhida(false);
+            if (lembrarRecolhida) gravarRecolhida(false);
             return;
         }
         const largura = lateralRef.current?.getBoundingClientRect().width ?? 0;
@@ -177,7 +287,35 @@ export function AppShell({
         focoPendente.current = 'menu';
         setMedindo(false);
         setRecolhida(true);
+        if (lembrarRecolhida) gravarRecolhida(true);
     }
+
+    // Restaura a lateral recolhida depois da hidratação, sem animação: o estado muda num quadro, já com a classe sem
+    // transição, e ela sai no quadro seguinte.
+    useEffect(() => {
+        if (!lembrarRecolhida || !lerRecolhidaGravada()) return;
+        let seguinte = 0;
+        const quadro = window.requestAnimationFrame(() => {
+            setMedindo(true);
+            setRecolhida(true);
+            seguinte = window.requestAnimationFrame(() => setMedindo(false));
+        });
+        return () => {
+            window.cancelAnimationFrame(quadro);
+            window.cancelAnimationFrame(seguinte);
+        };
+    }, [lembrarRecolhida]);
+
+    // Página nova (app de página única): a lateral sobreposta fecha (ajuste de estado na renderização, sem efeito) e a
+    // rolagem volta ao topo.
+    const [paginaVista, setPaginaVista] = useState(chavePagina);
+    if (chavePagina !== paginaVista) {
+        setPaginaVista(chavePagina);
+        setAberta(false);
+    }
+    useEffect(() => {
+        if (chavePagina !== undefined) areaRolagemRef.current?.scrollTo?.(0, 0);
+    }, [chavePagina]);
 
     // Depois de abrir, a medida sai e a coluna volta a acompanhar o rótulo mais longo, na mesma largura.
     useEffect(() => {
@@ -252,18 +390,23 @@ export function AppShell({
                         </button>
                     </div>
                     <nav className="cm-nav" aria-label={textos.navegacaoPrincipal}>
-                        {itensNavegacao.map((item) => (
-                            <Link
-                                key={item.href}
-                                className={item.ativo ? 'cm-nav__link is-active' : 'cm-nav__link'}
-                                href={item.href}
-                                aria-current={item.ativo ? 'page' : undefined}
-                                onClick={fecharAoNavegar}
-                            >
-                                <i className={`bi ${item.icone}`} aria-hidden="true" />
-                                <span>{item.rotulo}</span>
-                            </Link>
-                        ))}
+                        {itensNavegacao.map((entrada) =>
+                            ehSecao(entrada) ? (
+                                <SecaoDaLateral
+                                    key={entrada.id}
+                                    secao={entrada}
+                                    link={Link}
+                                    aoNavegar={fecharAoNavegar}
+                                />
+                            ) : (
+                                <ItemDaLateral
+                                    key={entrada.href}
+                                    item={entrada}
+                                    link={Link}
+                                    aoNavegar={fecharAoNavegar}
+                                />
+                            ),
+                        )}
                     </nav>
                     <div className="cm-sidebar__foot">{versao}</div>
                 </aside>
@@ -284,7 +427,8 @@ export function AppShell({
                         <h1 className="cm-topbar__title">{tituloPagina}</h1>
                         <div className="cm-topbar__aside">{acoes}</div>
                     </header>
-                    <main className="cm-scroll">
+                    <main className="cm-scroll" ref={areaRolagemRef}>
+                        {aviso}
                         <div className="cm-content" id="conteudo" tabIndex={-1}>
                             <div className={paginaInicial ? 'cm-page cm-page--home' : 'cm-page'}>{children}</div>
                         </div>

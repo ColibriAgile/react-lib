@@ -75,6 +75,18 @@ describe('Field', () => {
         expect(screen.getByLabelText('Nome').closest('.cm-field')?.className).toBe('cm-field');
     });
 
+    it('obrigatorio põe o asterisco só no visual e aria-required no controle', () => {
+        render(
+            <Field rotulo="Nome" obrigatorio className="cm-field--nested">
+                {(controle) => <Input {...controle} />}
+            </Field>,
+        );
+        const campo = screen.getByLabelText('Nome *');
+        expect(campo.getAttribute('aria-required')).toBe('true');
+        expect(document.querySelector('.cm-field__label span')?.getAttribute('aria-hidden')).toBe('true');
+        expect(campo.closest('.cm-field')?.className).toBe('cm-field cm-field--nested');
+    });
+
     it('Select e Textarea usam cm-input', () => {
         render(
             <>

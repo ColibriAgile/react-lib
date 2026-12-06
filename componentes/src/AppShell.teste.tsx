@@ -254,3 +254,137 @@ describe('AppShell (TC-02)', () => {
         await conferirAcessibilidade(container);
     });
 });
+
+describe('AppShell: seções, aviso, lateral lembrada e troca de página', () => {
+    const comSecao: AppShellProps['itensNavegacao'] = [
+        { rotulo: 'Início', href: '/', icone: 'bi-house-door', ativo: false },
+        {
+            id: 'admin',
+            rotulo: 'Administração',
+            itens: [
+                { rotulo: 'Lojas', href: '/lojas', icone: 'bi-shop', ativo: true },
+                { rotulo: 'Usuários', href: '/usuarios', icone: 'bi-people', ativo: false },
+            ],
+        },
+    ];
+
+    afterEach(() => {
+        localStorage.clear();
+    });
+
+    it('a seção agrupa os itens, nasce aberta e o título recolhe e abre a lista', async () => {
+        simularLargura(false);
+        render(<AppShell {...props} itensNavegacao={comSecao} />);
+        const titulo = screen.getByRole('button', { name: 'Administração' });
+        const lista = document.querySelector<HTMLElement>('.cm-nav__list');
+        expect(lista?.id).toBe(titulo.getAttribute('aria-controls'));
+        expect(titulo.getAttribute('aria-expanded')).toBe('true');
+        expect(titulo.closest('.cm-nav__section')?.className).toBe('cm-nav__section is-open');
+        expect(lista?.hidden).toBe(false);
+        expect(lista?.querySelectorAll('a.cm-nav__link')).toHaveLength(2);
+        expect(screen.getByRole('link', { name: 'Lojas' }).getAttribute('aria-current')).toBe('page');
+
+        await userEvent.click(titulo);
+        expect(titulo.getAttribute('aria-expanded')).toBe('false');
+        expect(titulo.closest('.cm-nav__section')?.className).toBe('cm-nav__section');
+        expect(lista?.hidden).toBe(true);
+        await userEvent.click(titulo);
+        expect(lista?.hidden).toBe(false);
+    });
+
+    it('itens soltos e seções convivem na ordem dada, e o item solto fica fora da seção', () => {
+        simularLargura(false);
+        render(<AppShell {...props} itensNavegacao={comSecao} />);
+        const filhos = Array.from(document.querySelectorAll('nav.cm-nav > *'));
+        expect(filhos.map((filho) => filho.tagName)).toEqual(['A', 'DIV']);
+        expect(filhos[0]?.textContent).toBe('Início');
+    });
+
+    it('escolher um item de uma seção fecha a lateral sobreposta', async () => {
+        simularLargura(true);
+        render(
+            <AppShell
+                {...props}
+                itensNavegacao={comSecao}
+                link={({ href, className, children, onClick, ...resto }) => (
+                    <a
+                        href={href}
+                        className={className}
+                        {...resto}
+                        onClick={(evento) => {
+                            evento.preventDefault();
+                            onClick?.();
+                        }}
+                    >
+                        {children}
+                    </a>
+                )}
+            />,
+        );
+        await userEvent.click(botaoMenu());
+        expect(shell().classList.contains('cm-shell--overlay-open')).toBe(true);
+        await userEvent.click(screen.getByRole('link', { name: 'Usuários' }));
+        expect(shell().classList.contains('cm-shell--overlay-open')).toBe(false);
+    });
+
+    it('o aviso fica na área de rolagem, antes do conteúdo', () => {
+        simularLargura(false);
+        render(<AppShell {...props} aviso={<div className="cm-banner cm-banner--warning">Manutenção às 22 h</div>} />);
+        const rolagem = screen.getByRole('main');
+        expect(rolagem.firstElementChild?.className).toBe('cm-banner cm-banner--warning');
+        expect(rolagem.lastElementChild?.id).toBe('conteudo');
+    });
+
+    it('sem lembrarRecolhida, nada é lido nem gravado', async () => {
+        simularLargura(false);
+        localStorage.setItem('cm-shell-collapsed', '1');
+        render(<AppShell {...props} />);
+        expect(shell().classList.contains('cm-shell--collapsed')).toBe(false);
+        await userEvent.click(screen.getByRole('button', { name: textos.recolherNavegacao }));
+        expect(localStorage.getItem('cm-shell-collapsed')).toBe('1');
+    });
+
+    it('com lembrarRecolhida, recolher grava, abrir grava de novo e o valor gravado restaura sem animação', async () => {
+        simularLargura(false);
+        const { unmount } = render(<AppShell {...props} lembrarRecolhida />);
+        expect(shell().classList.contains('cm-shell--collapsed')).toBe(false);
+        await userEvent.click(screen.getByRole('button', { name: textos.recolherNavegacao }));
+        expect(localStorage.getItem('cm-shell-collapsed')).toBe('1');
+        await userEvent.click(botaoMenu());
+        expect(localStorage.getItem('cm-shell-collapsed')).toBe('0');
+        await userEvent.click(screen.getByRole('button', { name: textos.recolherNavegacao }));
+        unmount();
+
+        render(<AppShell {...props} lembrarRecolhida />);
+        expect(shell().classList.contains('cm-shell--collapsed')).toBe(false);
+        await waitFor(() => expect(shell().classList.contains('cm-shell--collapsed')).toBe(true));
+        await waitFor(() => expect(shell().classList.contains('cr-shell--sem-transicao')).toBe(false));
+        expect(shell().classList.contains('cm-shell--collapsed')).toBe(true);
+    });
+
+    it('mudar a chavePagina fecha a lateral sobreposta e leva a rolagem ao topo', async () => {
+        simularLargura(true);
+        const { rerender } = render(<AppShell {...props} chavePagina="/a" />);
+        const rolagem = screen.getByRole('main');
+        const rolar = vi.fn();
+        rolagem.scrollTo = rolar as unknown as typeof rolagem.scrollTo;
+        await userEvent.click(botaoMenu());
+        expect(shell().classList.contains('cm-shell--overlay-open')).toBe(true);
+        rolar.mockClear();
+        rerender(<AppShell {...props} chavePagina="/b" />);
+        expect(shell().classList.contains('cm-shell--overlay-open')).toBe(false);
+        expect(rolar).toHaveBeenCalledWith(0, 0);
+    });
+
+    it('não tem violação critical nem serious do axe com seção e aviso', async () => {
+        simularLargura(false);
+        const { container } = render(
+            <AppShell
+                {...props}
+                itensNavegacao={comSecao}
+                aviso={<div className="cm-banner cm-banner--warning">Aviso</div>}
+            />,
+        );
+        await conferirAcessibilidade(container);
+    });
+});
