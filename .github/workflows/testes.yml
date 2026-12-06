@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   teste:
-    runs-on: [self-hosted, colibri]
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     defaults:
       run:
