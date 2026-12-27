@@ -1,0 +1,60 @@
+// A grade de referência do motor de esquema (src/esquema/colibri-esquema.ts): a saída do próprio motor em 360 casos.
+//
+// Quem a lê: o teste daqui (src/esquema/colibri-esquema.teste.ts) e a suíte do Colibri Menu, que compara a implementação
+// em C# do servidor token a token com ela. O sha256 do motor vai junto: mudar o motor sem rodar este script deixa os
+// dois vermelhos.
+//
+// Uso, em componentes/:  node scripts/gerar-referencia-do-esquema.mjs
+// O Node lê o TypeScript direto (22.18 ou mais novo): sem dependência e sem passo de build.
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import * as motor from '../src/esquema/colibri-esquema.ts';
+
+const caminhoDoMotor = new URL('../src/esquema/colibri-esquema.ts', import.meta.url);
+const saida = new URL('../src/esquema/esquema-referencia.json', import.meta.url);
+const sha256 = createHash('sha256').update(readFileSync(caminhoDoMotor)).digest('hex');
+
+// A grade: os dois temas Colibri, extremos, cores fortes e apagadas, e ações que o motor tem de ajustar (amarelo no
+// claro, azul-marinho no escuro).
+const ambientes = [
+    '#f2f5f9',
+    '#0b1822',
+    '#ffffff',
+    '#0d1626',
+    '#000000',
+    '#808080',
+    '#fff8e7',
+    '#2b0a3d',
+    '#ff0000',
+    '#777',
+];
+const acoes = ['#1b6ec2', '#166534', '#35c06a', '#ffd400', '#0a1a3a', '#fff'];
+const marcas = [null, '#b45309'];
+const modos = [undefined, 'light', 'dark'];
+
+const casos = [];
+for (const ambiente of ambientes)
+    for (const acao of acoes)
+        for (const marca of marcas)
+            for (const modo of modos) {
+                const e = motor.derivarEsquema({ ambiente, acao, marca }, modo);
+                casos.push({
+                    s: [ambiente, acao, marca],
+                    f: modo ?? null,
+                    m: e.modo,
+                    // Os tokens na ordem do motor, só os valores: o teste confere os nomes uma vez.
+                    t: Object.values(e.tokens).join(' '),
+                    a: e.ajustes.map((a) => `${a.token}=${a.obtido}`).join(' '),
+                });
+            }
+
+const doc = {
+    gerador: 'react-lib: componentes/scripts/gerar-referencia-do-esquema.mjs',
+    versao: motor.ESQUEMA_VERSAO,
+    sha256,
+    tokens: Object.keys(motor.derivarEsquema({}).tokens),
+    casos,
+};
+writeFileSync(saida, `${JSON.stringify(doc)}\n`);
+console.log(`${casos.length} casos, sha256 ${sha256} → ${fileURLToPath(saida)}`);

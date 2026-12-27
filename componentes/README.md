@@ -13,6 +13,18 @@ A react-lib é só esta lib: a pasta `componentes/` do repositório [react-lib](
 - **React:** 18.2 ou 19. Os campos e os botões aceitam `ref` por `forwardRef`, que funciona nas duas.
 - **`QrCode`:** usa o pacote `qrcode-generator`, que o app instala se usar o componente. Os outros componentes só precisam do React.
 
+## Motor do esquema de cores
+
+`src/esquema/colibri-esquema.ts` é a única fonte do motor que deriva os tokens `--ct-*` das cores do lojista. Não depende do React e não sai pelo `index.ts`, para a tela do consumidor não levar os componentes junto:
+
+```ts
+import { aplicarEsquema, derivarEsquema } from '@colibri/react-components/src/esquema/colibri-esquema.ts';
+```
+
+- **Tablet e totem** importam o arquivo. Além do alias do Vite, o `tsconfig` precisa de `"@colibri/react-components/*"` em `paths`.
+- **Menu** compila o arquivo com o Vite (`Menu/Menu.Frontend`, chamado pelo build do `Menu.Api`) e serve o `.js`. O arquivo só usa sintaxe de tipo que se apaga (`erasableSyntaxOnly`), sem `enum` nem `namespace`, e não importa outro arquivo: o gerador da grade o roda direto no Node.
+- **Mudou o motor:** rode `node scripts/gerar-referencia-do-esquema.mjs` e commite a grade `esquema-referencia.json` junto. O teste daqui e a suíte do menu, que tem o mesmo motor em C#, ficam vermelhos se ela não acompanhar.
+
 ## Como a lib cresce
 
 - Antes de criar um componente visual num produto, procure no catálogo abaixo.
