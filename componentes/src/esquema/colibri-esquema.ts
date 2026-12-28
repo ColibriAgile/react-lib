@@ -103,7 +103,7 @@ export const ESQUEMA_VERSAO = 'colibri-esquema/1';
 export const ESQUEMA_PADRAO: SementesEsquema = {
     ambiente: '#0b1822',
     acao: '#1b6ec2',
-    marca: '#1b6ec2',
+    marca: '#956100', // marcaAutomatica da ação acima: o teste confere
 };
 
 /* Estados da base (tokens --cm-success, -soft, -line etc. de colibri-base.css), por modo.
@@ -253,16 +253,46 @@ function ajustarLuminosidade(base: Oklch, dir: number, ok: (hex: string) => bool
     return oklchParaHex({ l: dir > 0 ? 1 : 0, c: 0, h: base.h });
 }
 
+/* ---------- Marca automática ---------- */
+
+/* Distância (OKLab, 0 a 100) abaixo da qual a marca se confunde com a ação. */
+var DISTANCIA_MINIMA = 20;
+
+function distancia(a: string, b: string): number {
+    var x = oklch(a),
+        y = oklch(b),
+        rad = Math.PI / 180;
+    var da = x.c * Math.cos(x.h * rad) - y.c * Math.cos(y.h * rad),
+        db = x.c * Math.sin(x.h * rad) - y.c * Math.sin(y.h * rad),
+        dl = x.l - y.l;
+    return 100 * Math.sqrt(dl * dl + da * da + db * db);
+}
+
+/**
+ * A marca de quem não escolheu uma: a cor complementar da ação (matiz a 180° em OKLCH, com a luminosidade e o croma
+ * dela). Girar uma cor escura ou acinzentada quase não a muda: a menos de 20 da ação, vale a mais distante dela entre
+ * as duas cores do esquema padrão. Nunca devolve a própria ação.
+ * @param {string} acao #rgb ou #rrggbb; cor inválida lança erro
+ */
+export function marcaAutomatica(acao: string): string {
+    var o = oklch(acao);
+    var complementar = oklchParaHex({ l: o.l, c: o.c, h: o.h + 180 });
+    if (distancia(acao, complementar) >= DISTANCIA_MINIMA) return complementar;
+    return distancia(acao, ESQUEMA_PADRAO.acao) >= distancia(acao, ESQUEMA_PADRAO.marca)
+        ? ESQUEMA_PADRAO.acao
+        : ESQUEMA_PADRAO.marca;
+}
+
 /* ---------- Derivação ---------- */
 
 /**
  * Completa as sementes de quem ainda guarda alguma vazia: ambiente e ação vazios viram os do esquema padrão;
- * marca vazia vira a ação. É o único lugar desta regra: o motor recusa semente ausente.
+ * marca vazia vira a marcaAutomatica da ação. É o único lugar desta regra: o motor recusa semente ausente.
  */
 export function completarSementes(parciais?: SementesParciais | null): SementesEsquema {
     var p: SementesParciais = parciais || {};
     var acao = p.acao || ESQUEMA_PADRAO.acao;
-    return { ambiente: p.ambiente || ESQUEMA_PADRAO.ambiente, acao: acao, marca: p.marca || acao };
+    return { ambiente: p.ambiente || ESQUEMA_PADRAO.ambiente, acao: acao, marca: p.marca || marcaAutomatica(acao) };
 }
 
 function normalizar(sementes: SementesEsquema): SementesEsquema {
@@ -733,10 +763,26 @@ export function derivarVidro(
     return { modo: melhor.nome, tema: v.tema, classe: v.classe, opacidade: melhor.opacidade, tokens: tokens };
 }
 
+/**
+ * A marca sobre um vidro já calculado, sem medir o fundo de novo: para quem guarda o vidro de derivarVidro e troca só
+ * a marca. A luminosidade anda até a luminância igualar a da ação do vidro, que já tem 4,5:1 no pior ponto do fundo,
+ * ou passar dela (mais clara no vidro escuro, mais escura no claro).
+ * @param {string} tinta o --ct-brand-ink do esquema com a marca nova
+ * @param {{ modo: 'escuro'|'claro', tokens: object }} vidro o vidro guardado
+ * @returns {string} o valor de --ct-vidro-marca
+ */
+export function marcaSobreVidro(tinta: string, vidro: Pick<Vidro, 'modo' | 'tokens'>): string {
+    var dir = VIDROS[vidro.modo].direcao;
+    var limite = luminancia(vidro.tokens['--ct-vidro-acao']!);
+    return ajustarLuminosidade(oklch(tinta), dir, function (hex) {
+        return dir * (luminancia(hex) - limite) >= 0;
+    });
+}
+
 /* Fundos do vidro da marca Colibri (.ct-app--vidro-escuro e --vidro-claro em colibri-touch.css): as 24 cores mais
  * escuras e as 24 mais claras de cada fundo, medidas no navegador em seis telas (390×844 a 1920×1080), como o vidro
  * as vê (vivo: desfocadas e filtradas; economico: nítidas). Mudou o fundo no CSS, meça de novo. */
-var FUNDOS_DO_VIDRO: Record<string, { vivo: string[]; economico: string[] }> = {
+export const FUNDOS_DO_VIDRO: Record<string, { vivo: string[]; economico: string[] }> = {
     'marca-escura': {
         vivo: [
             '#001636',

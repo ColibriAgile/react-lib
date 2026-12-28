@@ -8,9 +8,13 @@ import {
     ESQUEMA_PADRAO,
     ESQUEMA_VERSAO,
     ESTADOS_BASE,
+    FUNDOS_DO_VIDRO,
+    marcaAutomatica,
+    marcaSobreVidro,
     respiroDe,
     tintaSobre,
     veuSobre,
+    VIDROS,
     type ModoEsquema,
     type SementesEsquema,
 } from './colibri-esquema';
@@ -28,6 +32,7 @@ interface Referencia {
     versao: string;
     sha256: string;
     tokens: string[];
+    marcas: { acao: string; marca: string }[];
     casos: Caso[];
 }
 
@@ -84,14 +89,19 @@ describe('três sementes com papel fixo', () => {
         expect(derivarEsquema()).toEqual(derivarEsquema(ESQUEMA_PADRAO));
     });
 
-    it('completarSementes: marca vazia vira a ação; fundo e ação vazios, os do padrão', () => {
-        expect(completarSementes({ ambiente: '#fff', acao: '#166534', marca: null })).toEqual({
+    it('completarSementes: marca vazia vira a automática; fundo e ação vazios, os do padrão', () => {
+        expect(completarSementes({ ambiente: '#fff', acao: '#c62828', marca: null })).toEqual({
             ambiente: '#fff',
-            acao: '#166534',
-            marca: '#166534',
+            acao: '#c62828',
+            marca: '#007d89',
         });
         expect(completarSementes({ marca: '#b45309' })).toEqual({ ...ESQUEMA_PADRAO, marca: '#b45309' });
         expect(completarSementes(null)).toEqual(ESQUEMA_PADRAO);
+    });
+
+    it('completarSementes: marca escolhida igual à ação fica como está', () => {
+        const repetidas = { ambiente: '#0b1822', acao: '#1b6ec2', marca: '#1b6ec2' };
+        expect(completarSementes(repetidas)).toEqual(repetidas);
     });
 
     it('a faixa é a marca escolhida, e o texto sobre ela tem 4,5:1', () => {
@@ -134,6 +144,38 @@ describe('três sementes com papel fixo', () => {
     });
 });
 
+describe('marca automática', () => {
+    it('a do azul Colibri é a do esquema padrão', () => {
+        expect(marcaAutomatica('#1b6ec2')).toBe('#956100');
+        expect(ESQUEMA_PADRAO).toMatchObject({ acao: '#1b6ec2', marca: '#956100' });
+    });
+
+    it.each([
+        ['#000000', '#1b6ec2'],
+        ['#ffffff', '#1b6ec2'],
+        ['#5d4037', '#1b6ec2'],
+        ['#7b1e2b', '#1b6ec2'],
+        ['#0d2a4a', '#956100'],
+        ['#607080', '#956100'],
+    ])('%s girada quase não muda: vale a reserva %s', (acao, reserva) => {
+        expect(marcaAutomatica(acao)).toBe(reserva);
+    });
+
+    it('nunca é a própria ação', () => {
+        const repetidas: string[] = [];
+        for (let i = 0; i < 4096; i++) {
+            const acao = `#${[...i.toString(16).padStart(3, '0')].map((d) => d + d).join('')}`;
+            if (marcaAutomatica(acao) === acao) repetidas.push(acao);
+        }
+        expect(repetidas).toEqual([]);
+    });
+
+    it('é a da grade, que o C# também confere', () => {
+        expect(referencia.marcas.length).toBeGreaterThanOrEqual(57);
+        for (const { acao, marca } of referencia.marcas) expect(marcaAutomatica(acao), acao).toBe(marca);
+    });
+});
+
 // A grade cobre só derivarEsquema: estes seguram o resto do motor.
 describe('card de cor livre e vidro', () => {
     it.each(['#ff0000', '#808080', '#ffd400', '#0b1822', '#777'])(
@@ -153,6 +195,30 @@ describe('card de cor livre e vidro', () => {
         expect(derivarVidro('marca-escura').modo).toBe('escuro');
         expect(derivarVidro('marca-clara').modo).toBe('claro');
         expect(derivarVidro('marca-escura', null, { modo: 'claro' }).classe).toBe('ct-app--vidro-claro');
+    });
+
+    // As amostras são o fundo como o vidro o vê; a conta do pior ponto é a de derivarVidro, refeita aqui com os tokens.
+    it.each(['escuro', 'claro'] as const)('a marca trocada depois tem 4,5:1 no pior ponto do vidro %s', (modo) => {
+        const IMAGEM = ['#203040', '#8a5a2b', '#c0c8d0', '#3f6b3a', '#e8d9b0'];
+        const ACOES = ['#1b6ec2', '#c62828', '#166534', '#ffd400', '#0d2a4a', '#ffffff'];
+        const canais = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+        const sobre = (tinta: string, fundo: string, peso: number) => {
+            const f = canais(fundo);
+            const rgb = canais(tinta).map((v, i) => Math.round(v * peso + f[i]! * (1 - peso)));
+            return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+        };
+        for (const acao of ACOES) {
+            const repetida = derivarEsquema({ ambiente: '#0b1822', acao, marca: acao }, VIDROS[modo].tema);
+            const nova = derivarEsquema(completarSementes({ acao }), VIDROS[modo].tema);
+            for (const fundo of [FUNDOS_DO_VIDRO['marca-escura']!.vivo, FUNDOS_DO_VIDRO['marca-clara']!.vivo, IMAGEM]) {
+                const vidro = derivarVidro(fundo, repetida, { modo });
+                const marca = marcaSobreVidro(nova.tokens['--ct-brand-ink']!, vidro);
+                const pior = Math.min(
+                    ...fundo.map((f) => contraste(marca, sobre(VIDROS[modo].tinta, f, vidro.opacidade))),
+                );
+                expect(pior, `${acao} no vidro ${modo}`).toBeGreaterThanOrEqual(4.5);
+            }
+        }
     });
 });
 

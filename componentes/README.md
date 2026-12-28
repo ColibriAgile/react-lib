@@ -23,7 +23,8 @@ import { aplicarEsquema, derivarEsquema } from '@colibri/react-components/src/es
 
 - **Tablet e totem** importam o arquivo. Além do alias do Vite, o `tsconfig` precisa de `"@colibri/react-components/*"` em `paths`.
 - **Menu** compila o arquivo com o Vite (`Menu/Menu.Frontend`, chamado pelo build do `Menu.Api`) e serve o `.js`. O arquivo só usa sintaxe de tipo que se apaga (`erasableSyntaxOnly`), sem `enum` nem `namespace`, e não importa outro arquivo: o gerador da grade o roda direto no Node.
-- **As três sementes são obrigatórias e têm papel fixo.** Semente ausente lança erro com o nome dela. O produto que ainda guarda alguma vazia passa antes por `completarSementes`: marca vazia vira a ação.
+- **As três sementes são obrigatórias e têm papel fixo.** Semente ausente lança erro com o nome dela. O produto que ainda guarda alguma vazia passa antes por `completarSementes`: marca vazia vira a `marcaAutomatica` da ação, a cor complementar dela (matiz a 180°) ou, quando as duas ficam parecidas, uma das duas cores do esquema padrão. Marca escolhida igual à ação fica como está.
+- **Vidro guardado e marca nova:** `marcaSobreVidro` dá a `--ct-vidro-marca` sem medir o fundo de novo.
 
 | Semente | Papel | Tokens que saem dela |
 | --- | --- | --- |

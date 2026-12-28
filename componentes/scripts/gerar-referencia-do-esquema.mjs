@@ -16,7 +16,7 @@ const saida = new URL('../src/esquema/esquema-referencia.json', import.meta.url)
 const sha256 = createHash('sha256').update(readFileSync(caminhoDoMotor)).digest('hex');
 
 // A grade: os dois temas Colibri, extremos, cores fortes e apagadas, e ações que o motor tem de ajustar (amarelo no
-// claro, azul-marinho no escuro). Marca nula é a loja que ainda não escolheu a dela (completarSementes); o verde tem
+// claro, azul-marinho no escuro). Marca nula é a loja que não escolheu a dela (completarSementes); o verde tem
 // luminosidade média: nem o texto claro nem o escuro têm 4,5:1 sobre ele, e a faixa precisa de ajuste.
 const ambientes = [
     '#f2f5f9',
@@ -51,12 +51,19 @@ for (const ambiente of ambientes)
                 });
             }
 
+// A marca automática: as ações da tabela da regra (as três últimas caem na cor de reserva) e uma grade do sRGB.
+const niveis = ['00', '55', 'aa', 'ff'];
+const automaticas = ['#1b6ec2', '#c62828', '#166534', '#e65100', '#5d4037', '#0d2a4a', '#607080']
+    .concat(niveis.flatMap((r) => niveis.flatMap((g) => niveis.map((b) => `#${r}${g}${b}`))))
+    .map((acao) => ({ acao, marca: motor.marcaAutomatica(acao) }));
+
 const doc = {
     gerador: 'react-lib: componentes/scripts/gerar-referencia-do-esquema.mjs',
     versao: motor.ESQUEMA_VERSAO,
     sha256,
     tokens: Object.keys(motor.derivarEsquema().tokens),
+    marcas: automaticas,
     casos,
 };
 writeFileSync(saida, `${JSON.stringify(doc)}\n`);
-console.log(`${casos.length} casos, sha256 ${sha256} → ${fileURLToPath(saida)}`);
+console.log(`${casos.length} casos, ${automaticas.length} marcas, sha256 ${sha256} → ${fileURLToPath(saida)}`);
