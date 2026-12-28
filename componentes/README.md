@@ -23,6 +23,17 @@ import { aplicarEsquema, derivarEsquema } from '@colibri/react-components/src/es
 
 - **Tablet e totem** importam o arquivo. Além do alias do Vite, o `tsconfig` precisa de `"@colibri/react-components/*"` em `paths`.
 - **Menu** compila o arquivo com o Vite (`Menu/Menu.Frontend`, chamado pelo build do `Menu.Api`) e serve o `.js`. O arquivo só usa sintaxe de tipo que se apaga (`erasableSyntaxOnly`), sem `enum` nem `namespace`, e não importa outro arquivo: o gerador da grade o roda direto no Node.
+- **As três sementes são obrigatórias e têm papel fixo.** Semente ausente lança erro com o nome dela. O produto que ainda guarda alguma vazia passa antes por `completarSementes`: marca vazia vira a ação.
+
+| Semente | Papel | Tokens que saem dela |
+| --- | --- | --- |
+| `ambiente` | Fundo, 60% | `--ct-bg`, `--ct-surface`, `--ct-surface-2`, `--ct-line`, `--ct-ink`, `--ct-ink-2`, `--ct-ink-3`, `--ct-disabled-ink` |
+| `marca` | Marca, 30% | `--ct-band` e `--ct-on-band` (faixa grande e o texto sobre ela); `--ct-brand`, `--ct-on-brand` e `--ct-brand-ink` (selo e nome da loja) |
+| `acao` | Ação, 10% | `--ct-action`, `--ct-on-action`, `--ct-action-pressed`, `--ct-action-ink`, `--ct-action-soft`, `--ct-action-line`, `--ct-focus` |
+
+- **O preço usa `--ct-ink`**, que sai do fundo, nunca um token da marca.
+- **`--ct-band` é a cor escolhida, tal qual**; a luminosidade só muda quando nem o texto claro nem o escuro têm 4,5:1 sobre ela. Para preenchimento pequeno, que precisa de 3:1 contra o fundo, use `--ct-brand`.
+- **Sucesso, alerta e perigo** (`--ct-success`, `--ct-warning`, `--ct-danger` e os `-soft` e `-line`) são fixos por modo e não seguem as sementes.
 - **Mudou o motor:** rode `node scripts/gerar-referencia-do-esquema.mjs` e commite a grade `esquema-referencia.json` junto. O teste daqui e a suíte do menu, que tem o mesmo motor em C#, ficam vermelhos se ela não acompanhar.
 
 ## Como a lib cresce

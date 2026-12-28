@@ -1,7 +1,8 @@
 /*
  * Colibri UI — esquema de cores por canal (perfil Operação).
  *
- * O lojista escolhe três sementes (ambiente, ação e, opcional, marca); este módulo deriva os tokens
+ * Três sementes, de papel fixo: ambiente (o fundo, 60% da tela), marca (30%) e ação (10%). As três são
+ * obrigatórias; quem ainda guarda alguma vazia passa antes por completarSementes. Este módulo deriva os tokens
  * --ct-* em hex, garante o contraste ajustando a luminosidade (nunca só avisa) e decide o modo
  * (claro ou escuro). As cores de estado (sucesso, aviso, erro) não são configuráveis: são os tokens
  * de colibri-base.css do modo decidido, emitidos também como --ct-*.
@@ -21,13 +22,16 @@
 export type ModoEsquema = 'light' | 'dark';
 
 export interface SementesEsquema {
-    /** Cor de fundo do canal; superfícies, linhas e textos são derivados dela. */
-    ambiente?: string;
-    /** Cor de ação: Adicionar, Finalizar, Pagar, opção escolhida, categoria ativa, foco. */
-    acao?: string;
-    /** Cor de marca: nome da loja, preço, selo "Destaque". Vazia = igual à ação. */
-    marca?: string | null;
+    /** Fundo (60%): superfícies, linhas e textos, inclusive o preço, são derivados dela. */
+    ambiente: string;
+    /** Ação (10%): Adicionar, Finalizar, Pagar, opção escolhida, categoria ativa, foco. */
+    acao: string;
+    /** Marca (30%): a faixa de marca, o nome da loja e o selo "Destaque". Nunca o preço. */
+    marca: string;
 }
+
+/** Sementes como o produto as guarda, em que alguma pode faltar. Ver completarSementes. */
+export type SementesParciais = { [S in keyof SementesEsquema]?: string | null };
 
 export interface AjusteEsquema {
     token: string;
@@ -39,7 +43,7 @@ export interface AjusteEsquema {
 export interface Esquema {
     versao: string;
     modo: ModoEsquema;
-    sementes: Required<Omit<SementesEsquema, 'marca'>> & { marca: string | null };
+    sementes: SementesEsquema;
     /** Tokens --ct-* em hex (#rrggbb). */
     tokens: Record<string, string>;
     /** Cores que o motor mudou para atingir o contraste; a prévia deve mostrá-las. */
@@ -96,10 +100,10 @@ interface TipoDeVidro {
 export const ESQUEMA_VERSAO = 'colibri-esquema/1';
 
 /* Esquema padrão Colibri (sem configuração do lojista). */
-export const ESQUEMA_PADRAO: { ambiente: string; acao: string; marca: null } = {
+export const ESQUEMA_PADRAO: SementesEsquema = {
     ambiente: '#0b1822',
     acao: '#1b6ec2',
-    marca: null,
+    marca: '#1b6ec2',
 };
 
 /* Estados da base (tokens --cm-success, -soft, -line etc. de colibri-base.css), por modo.
@@ -251,13 +255,22 @@ function ajustarLuminosidade(base: Oklch, dir: number, ok: (hex: string) => bool
 
 /* ---------- Derivação ---------- */
 
-function normalizar(sementes?: SementesEsquema): Esquema['sementes'] {
-    var s: SementesEsquema = sementes || {};
-    return {
-        ambiente: rgbParaHex(hexParaRgb(s.ambiente || ESQUEMA_PADRAO.ambiente)),
-        acao: rgbParaHex(hexParaRgb(s.acao || ESQUEMA_PADRAO.acao)),
-        marca: s.marca ? rgbParaHex(hexParaRgb(s.marca)) : null,
-    };
+/**
+ * Completa as sementes de quem ainda guarda alguma vazia: ambiente e ação vazios viram os do esquema padrão;
+ * marca vazia vira a ação. É o único lugar desta regra: o motor recusa semente ausente.
+ */
+export function completarSementes(parciais?: SementesParciais | null): SementesEsquema {
+    var p: SementesParciais = parciais || {};
+    var acao = p.acao || ESQUEMA_PADRAO.acao;
+    return { ambiente: p.ambiente || ESQUEMA_PADRAO.ambiente, acao: acao, marca: p.marca || acao };
+}
+
+function normalizar(sementes: SementesEsquema): SementesEsquema {
+    function ler(nome: keyof SementesEsquema): string {
+        if (!sementes[nome]) throw new Error('Semente ausente: ' + nome + ' (o esquema exige ambiente, acao e marca).');
+        return rgbParaHex(hexParaRgb(sementes[nome]));
+    }
+    return { ambiente: ler('ambiente'), acao: ler('acao'), marca: ler('marca') };
 }
 
 /* Decide o modo pelo lado em que o ambiente tem mais contraste: texto claro (escuro) ou escuro (claro). */
@@ -334,32 +347,57 @@ function derivarAmbiente(ambiente: string, modo: ModoEsquema): Neutros {
     return neutros(modo === 'dark' ? '#000000' : '#ffffff', modo);
 }
 
+/* Os dois textos possíveis sobre uma cor da semente (claro e escuro, no matiz dela) e a escolha entre eles. */
+function textosDaSemente(o: Oklch): { claro: string; sobre: (cor: string) => string } {
+    var claro = oklchParaHex({ l: 0.985, c: Math.min(o.c, 0.01), h: o.h });
+    var escuro = oklchParaHex({ l: 0.2, c: Math.min(o.c, 0.04), h: o.h });
+    return {
+        claro: claro,
+        sobre: function (cor) {
+            return contraste(claro, cor) >= contraste(escuro, cor) ? claro : escuro;
+        },
+    };
+}
+
 /* Cor de preenchimento (ação ou marca) com o texto sobre ela (on-*):
  * preenchimento com 3:1 sobre o fundo e as superfícies; texto com 4,5:1 sobre o preenchimento. */
 function derivarPreenchimento(semente: string, n: Neutros, modo: ModoEsquema): Preenchimento {
     var o = oklch(semente),
-        fundos = [n.bg, n.surface, n['surface-2']];
-    var claro = oklchParaHex({ l: 0.985, c: Math.min(o.c, 0.01), h: o.h });
-    var escuro = oklchParaHex({ l: 0.2, c: Math.min(o.c, 0.04), h: o.h });
-    function textoSobre(cor: string): string {
-        return contraste(claro, cor) >= contraste(escuro, cor) ? claro : escuro;
-    }
+        fundos = [n.bg, n.surface, n['surface-2']],
+        textos = textosDaSemente(o);
     function ok(cor: string): boolean {
         return (
-            contrasteMinimo(cor, fundos) >= CONTRASTE.componente && contraste(textoSobre(cor), cor) >= CONTRASTE.texto
+            contrasteMinimo(cor, fundos) >= CONTRASTE.componente && contraste(textos.sobre(cor), cor) >= CONTRASTE.texto
         );
     }
     var dir = modo === 'dark' ? 1 : -1;
     var cor = ajustarLuminosidade(o, dir, ok);
     if (!ok(cor)) cor = ajustarLuminosidade(o, -dir, ok);
     var oc = oklch(cor);
-    var on = textoSobre(cor);
+    var on = textos.sobre(cor);
     /* Pressionado: 6 pontos de luminosidade na direção que afasta do texto (o contraste só aumenta). */
-    var pressionado = oklchParaHex({ l: oc.l + (on === claro ? -0.06 : 0.06), c: oc.c, h: oc.h });
+    var pressionado = oklchParaHex({ l: oc.l + (on === textos.claro ? -0.06 : 0.06), c: oc.c, h: oc.h });
     return { cor: cor, on: on, pressionado: pressionado };
 }
 
-/* Texto na cor da semente (link, preço, ícone ativo) com 4,5:1 sobre fundo e superfícies
+/* Faixa de marca (30% da tela) com o texto sobre ela: a cor que o lojista escolheu, tal qual. Só quando nem o
+ * texto claro nem o escuro têm 4,5:1 sobre ela, a luminosidade anda até o ponto mais próximo em que um deles
+ * passa (no empate, o mais escuro). Área grande não precisa de 3:1 contra o fundo: por isso não é o --ct-brand. */
+function derivarFaixa(semente: string): { cor: string; on: string } {
+    var o = oklch(semente),
+        textos = textosDaSemente(o),
+        cor = semente;
+    function ok(c: string): boolean {
+        return contraste(textos.sobre(c), c) >= CONTRASTE.texto;
+    }
+    for (var passo = 1; passo <= 100 && !ok(cor); passo++) {
+        cor = oklchParaHex({ l: o.l - passo * 0.01, c: o.c, h: o.h });
+        if (!ok(cor)) cor = oklchParaHex({ l: o.l + passo * 0.01, c: o.c, h: o.h });
+    }
+    return { cor: cor, on: textos.sobre(cor) };
+}
+
+/* Texto na cor da semente (link, nome da loja, ícone ativo) com 4,5:1 sobre fundo e superfícies
  * (e sobre os fundos extras, como o suave da seleção). */
 function derivarTinta(semente: string, n: Neutros, modo: ModoEsquema, extras?: string[]): string {
     var fundos = [n.bg, n.surface, n['surface-2']].concat(extras || []);
@@ -392,14 +430,15 @@ function registrarAjuste(
 }
 
 /**
- * Deriva o esquema a partir das sementes.
- * @param {{ambiente?: string, acao?: string, marca?: string|null}} sementes
+ * Deriva o esquema a partir das três sementes. Sem argumento, vale o ESQUEMA_PADRAO; semente ausente lança
+ * erro com o nome dela (quem pode ter semente vazia passa antes por completarSementes).
+ * @param {{ambiente: string, acao: string, marca: string}} [sementes]
  * @param {'light'|'dark'} [modoForcado] claro ou escuro escolhido (ex.: pelo cliente no cardápio); sem ele, o modo
  *   sai da luminância do ambiente. Os neutros vêm do ambiente e o contraste é garantido nos dois modos.
  * @returns {{versao: string, modo: 'light'|'dark', sementes: object, tokens: Object<string,string>, ajustes: Array}}
  */
 export function derivarEsquema(sementes?: SementesEsquema, modoForcado?: ModoEsquema): Esquema {
-    var s = normalizar(sementes);
+    var s = normalizar(sementes || ESQUEMA_PADRAO);
     var modo = modoForcado === 'light' || modoForcado === 'dark' ? modoForcado : decidirModo(s.ambiente);
     var ajustes: AjusteEsquema[] = [];
     var n = derivarAmbiente(s.ambiente, modo);
@@ -427,9 +466,9 @@ export function derivarEsquema(sementes?: SementesEsquema, modoForcado?: ModoEsq
     }
     var acaoTinta = derivarTinta(s.acao, n, modo, [acaoSuave]);
 
-    var marcaSemente = s.marca || s.acao;
-    var marca = s.marca ? derivarPreenchimento(s.marca, n, modo) : acao;
-    if (s.marca)
+    var marca = derivarPreenchimento(s.marca, n, modo);
+    /* Marca igual à ação: o ajuste já foi dito na ação. */
+    if (s.marca !== s.acao)
         registrarAjuste(
             ajustes,
             '--ct-brand',
@@ -437,14 +476,16 @@ export function derivarEsquema(sementes?: SementesEsquema, modoForcado?: ModoEsq
             marca.cor,
             'marca ajustada para 3:1 sobre o fundo e 4,5:1 no texto do selo',
         );
-    var marcaTinta = derivarTinta(marcaSemente, n, modo);
+    var marcaTinta = derivarTinta(s.marca, n, modo);
     registrarAjuste(
         ajustes,
         '--ct-brand-ink',
-        marcaSemente,
+        s.marca,
         marcaTinta,
-        'texto da marca (nome, preço) ajustado para 4,5:1 sobre as superfícies',
+        'texto da marca (nome da loja) ajustado para 4,5:1 sobre as superfícies',
     );
+    var faixa = derivarFaixa(s.marca);
+    registrarAjuste(ajustes, '--ct-band', s.marca, faixa.cor, 'faixa de marca ajustada para 4,5:1 no texto sobre ela');
 
     var tokens: Record<string, string> = {
         '--ct-bg': n.bg,
@@ -469,6 +510,8 @@ export function derivarEsquema(sementes?: SementesEsquema, modoForcado?: ModoEsq
     Object.keys(ESTADOS_BASE[modo]).forEach(function (k) {
         tokens['--ct-' + k] = ESTADOS_BASE[modo][k]!;
     });
+    tokens['--ct-band'] = faixa.cor;
+    tokens['--ct-on-band'] = faixa.on;
     return { versao: ESQUEMA_VERSAO, modo: modo, sementes: s, tokens: tokens, ajustes: ajustes };
 }
 

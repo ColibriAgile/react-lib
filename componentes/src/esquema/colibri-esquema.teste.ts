@@ -1,20 +1,24 @@
 /// <reference types="vite/client" />
 import {
     aplicarEsquema,
+    completarSementes,
     contraste,
     derivarEsquema,
     derivarVidro,
+    ESQUEMA_PADRAO,
     ESQUEMA_VERSAO,
+    ESTADOS_BASE,
     respiroDe,
     tintaSobre,
     veuSobre,
     type ModoEsquema,
+    type SementesEsquema,
 } from './colibri-esquema';
 import fonte from './colibri-esquema.ts?raw';
 import grade from './esquema-referencia.json';
 
 interface Caso {
-    s: [string, string, string | null];
+    s: [string, string, string];
     f: ModoEsquema | null;
     m: ModoEsquema;
     t: string;
@@ -55,6 +59,77 @@ describe('motor de esquema contra a grade de referência', () => {
                 a: e.ajustes.map((a) => `${a.token}=${a.obtido}`).join(' '),
             };
             expect(obtido, JSON.stringify(caso.s)).toEqual({ m: caso.m, t: caso.t, a: caso.a });
+        }
+    });
+});
+
+describe('três sementes com papel fixo', () => {
+    const MEDIAS = ['#777777', '#2e8b57', '#d9480f', '#e0452f', '#d6409f'];
+    const MARCAS = ['#1b6ec2', '#b45309', '#ffffff', '#000000', '#808080', '#ffd400', ...MEDIAS];
+    const FUNDOS = ['#f2f5f9', '#0b1822', '#ff0000', '#808080'];
+    const comMarca = (marca: string, ambiente = '#f2f5f9') => derivarEsquema({ ambiente, acao: '#1b6ec2', marca });
+    const matiz = (hex: string) => {
+        const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+        return (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
+    };
+
+    it.each(['ambiente', 'acao', 'marca'] as const)('sem %s, o erro diz qual semente falta', (nome) => {
+        for (const vazia of [undefined, null, '']) {
+            const sementes = { ...ESQUEMA_PADRAO, [nome]: vazia } as unknown as SementesEsquema;
+            expect(() => derivarEsquema(sementes)).toThrow(`Semente ausente: ${nome}`);
+        }
+    });
+
+    it('sem argumento, vale o esquema padrão', () => {
+        expect(derivarEsquema()).toEqual(derivarEsquema(ESQUEMA_PADRAO));
+    });
+
+    it('completarSementes: marca vazia vira a ação; fundo e ação vazios, os do padrão', () => {
+        expect(completarSementes({ ambiente: '#fff', acao: '#166534', marca: null })).toEqual({
+            ambiente: '#fff',
+            acao: '#166534',
+            marca: '#166534',
+        });
+        expect(completarSementes({ marca: '#b45309' })).toEqual({ ...ESQUEMA_PADRAO, marca: '#b45309' });
+        expect(completarSementes(null)).toEqual(ESQUEMA_PADRAO);
+    });
+
+    it('a faixa é a marca escolhida, e o texto sobre ela tem 4,5:1', () => {
+        for (const marca of MARCAS) {
+            const e = comMarca(marca);
+            const faixa = e.tokens['--ct-band']!;
+            expect(contraste(e.tokens['--ct-on-band']!, faixa), marca).toBeGreaterThanOrEqual(4.5);
+            const ajuste = e.ajustes.find((a) => a.token === '--ct-band');
+            if (MEDIAS.includes(marca)) expect(ajuste, marca).toMatchObject({ pedido: marca, obtido: faixa });
+            else {
+                expect(faixa).toBe(marca);
+                expect(ajuste).toBeUndefined();
+            }
+        }
+    });
+
+    it('o ajuste da faixa mantém o matiz', () => {
+        for (const marca of MEDIAS.slice(1)) {
+            const dif = Math.abs(matiz(comMarca(marca).tokens['--ct-band']!) - matiz(marca));
+            expect(Math.min(dif, 360 - dif), marca).toBeLessThan(5);
+        }
+    });
+
+    it('trocar só a marca não muda o texto (a cor do preço), a ação nem os estados', () => {
+        for (const ambiente of FUNDOS) {
+            const semOsDaMarca = (marca: string) =>
+                Object.entries(comMarca(marca, ambiente).tokens).filter(
+                    ([nome]) =>
+                        !['--ct-brand', '--ct-on-brand', '--ct-brand-ink', '--ct-band', '--ct-on-band'].includes(nome),
+                );
+            for (const marca of MARCAS) expect(semOsDaMarca(marca), marca).toEqual(semOsDaMarca('#1b6ec2'));
+        }
+    });
+
+    it('sucesso, alerta e perigo são os fixos do modo em toda a grade', () => {
+        for (const { s, f } of referencia.casos) {
+            const e = derivarEsquema({ ambiente: s[0], acao: s[1], marca: s[2] }, f ?? undefined);
+            for (const [nome, cor] of Object.entries(ESTADOS_BASE[e.modo])) expect(e.tokens[`--ct-${nome}`]).toBe(cor);
         }
     });
 });
