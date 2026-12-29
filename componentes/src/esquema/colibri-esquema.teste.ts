@@ -198,28 +198,36 @@ describe('card de cor livre e vidro', () => {
     });
 
     // As amostras são o fundo como o vidro o vê; a conta do pior ponto é a de derivarVidro, refeita aqui com os tokens.
-    it.each(['escuro', 'claro'] as const)('a marca trocada depois tem 4,5:1 no pior ponto do vidro %s', (modo) => {
-        const IMAGEM = ['#203040', '#8a5a2b', '#c0c8d0', '#3f6b3a', '#e8d9b0'];
-        const ACOES = ['#1b6ec2', '#c62828', '#166534', '#ffd400', '#0d2a4a', '#ffffff'];
-        const canais = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-        const sobre = (tinta: string, fundo: string, peso: number) => {
-            const f = canais(fundo);
-            const rgb = canais(tinta).map((v, i) => Math.round(v * peso + f[i]! * (1 - peso)));
-            return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
-        };
-        for (const acao of ACOES) {
-            const repetida = derivarEsquema({ ambiente: '#0b1822', acao, marca: acao }, VIDROS[modo].tema);
-            const nova = derivarEsquema(completarSementes({ acao }), VIDROS[modo].tema);
-            for (const fundo of [FUNDOS_DO_VIDRO['marca-escura']!.vivo, FUNDOS_DO_VIDRO['marca-clara']!.vivo, IMAGEM]) {
-                const vidro = derivarVidro(fundo, repetida, { modo });
-                const marca = marcaSobreVidro(nova.tokens['--ct-brand-ink']!, vidro);
-                const pior = Math.min(
-                    ...fundo.map((f) => contraste(marca, sobre(VIDROS[modo].tinta, f, vidro.opacidade))),
-                );
-                expect(pior, `${acao} no vidro ${modo}`).toBeGreaterThanOrEqual(4.5);
+    it.each(['escuro', 'claro'] as const)(
+        'a marca trocada depois tem 4,5:1 no pior ponto do vidro %s e não repete a ação',
+        (modo) => {
+            const IMAGEM = ['#203040', '#8a5a2b', '#c0c8d0', '#3f6b3a', '#e8d9b0'];
+            const ACOES = ['#1b6ec2', '#c62828', '#166534', '#ffd400', '#0d2a4a', '#000000', '#ffffff'];
+            const canais = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+            const sobre = (tinta: string, fundo: string, peso: number) => {
+                const f = canais(fundo);
+                const rgb = canais(tinta).map((v, i) => Math.round(v * peso + f[i]! * (1 - peso)));
+                return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+            };
+            for (const acao of ACOES) {
+                const repetida = derivarEsquema({ ambiente: '#0b1822', acao, marca: acao }, VIDROS[modo].tema);
+                const nova = derivarEsquema(completarSementes({ acao }), VIDROS[modo].tema);
+                for (const fundo of [
+                    FUNDOS_DO_VIDRO['marca-escura']!.vivo,
+                    FUNDOS_DO_VIDRO['marca-clara']!.vivo,
+                    IMAGEM,
+                ]) {
+                    const vidro = derivarVidro(fundo, repetida, { modo });
+                    const marca = marcaSobreVidro(nova.tokens['--ct-brand-ink']!, vidro);
+                    const pior = Math.min(
+                        ...fundo.map((f) => contraste(marca, sobre(VIDROS[modo].tinta, f, vidro.opacidade))),
+                    );
+                    expect(pior, `${acao} no vidro ${modo}`).toBeGreaterThanOrEqual(4.5);
+                    expect(marca, `${acao} no vidro ${modo}`).not.toBe(vidro.tokens['--ct-vidro-acao']);
+                }
             }
-        }
-    });
+        },
+    );
 });
 
 describe('aplicarEsquema', () => {

@@ -765,15 +765,23 @@ export function derivarVidro(
 
 /**
  * A marca sobre um vidro já calculado, sem medir o fundo de novo: para quem guarda o vidro de derivarVidro e troca só
- * a marca. A luminosidade anda até a luminância igualar a da ação do vidro, que já tem 4,5:1 no pior ponto do fundo,
- * ou passar dela (mais clara no vidro escuro, mais escura no claro).
+ * a marca. Os textos fixos do vidro e a ação dele já têm 4,5:1 no pior ponto do fundo; a luminosidade anda até a
+ * luminância igualar a do menos extremo deles, ou passar dela (mais clara no vidro escuro, mais escura no claro). Só
+ * com a ação, a preta ou a branca levaria a marca até a cor dela.
  * @param {string} tinta o --ct-brand-ink do esquema com a marca nova
  * @param {{ modo: 'escuro'|'claro', tokens: object }} vidro o vidro guardado
  * @returns {string} o valor de --ct-vidro-marca
  */
 export function marcaSobreVidro(tinta: string, vidro: Pick<Vidro, 'modo' | 'tokens'>): string {
-    var dir = VIDROS[vidro.modo].direcao;
-    var limite = luminancia(vidro.tokens['--ct-vidro-acao']!);
+    var v = VIDROS[vidro.modo];
+    var dir = v.direcao;
+    var limite = Object.keys(v.textos)
+        .map(function (k) {
+            return luminancia(v.textos[k]!);
+        })
+        .reduce(function (menos, l) {
+            return dir * (l - menos) < 0 ? l : menos;
+        }, luminancia(vidro.tokens['--ct-vidro-acao']!));
     return ajustarLuminosidade(oklch(tinta), dir, function (hex) {
         return dir * (luminancia(hex) - limite) >= 0;
     });
