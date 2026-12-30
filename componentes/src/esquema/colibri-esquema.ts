@@ -62,8 +62,8 @@ export interface Vidro {
     tokens: Record<string, string>;
 }
 
-type Rgb = [number, number, number];
-interface Oklch {
+export type Rgb = [number, number, number];
+export interface Oklch {
     l: number;
     c: number;
     h: number;
@@ -145,7 +145,7 @@ function hexParaRgb(hex: string): Rgb {
     return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
 }
 
-function rgbParaHex(rgb: number[]): string {
+export function rgbParaHex(rgb: number[]): string {
     return (
         '#' +
         rgb
@@ -164,7 +164,7 @@ function deLinear(v: number): number {
     return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
 }
 
-function rgbParaOklch(rgb: Rgb): Oklch {
+export function rgbParaOklch(rgb: Rgb): Oklch {
     var r = paraLinear(rgb[0]),
         g = paraLinear(rgb[1]),
         b = paraLinear(rgb[2]);
@@ -199,7 +199,7 @@ function dentroDoGamut(rgb: Rgb): boolean {
 }
 
 /* OKLCH -> hex, reduzindo o croma até caber no sRGB (mantém luminosidade e matiz). */
-function oklchParaHex(o: Oklch): string {
+export function oklchParaHex(o: Oklch): string {
     var l = Math.min(1, Math.max(0, o.l));
     var c = Math.max(0, o.c);
     var rgb = oklchParaRgbBruto({ l: l, c: c, h: o.h });
@@ -216,7 +216,7 @@ function oklchParaHex(o: Oklch): string {
     return rgbParaHex(rgb);
 }
 
-function oklch(hex: string): Oklch {
+export function oklch(hex: string): Oklch {
     return rgbParaOklch(hexParaRgb(hex));
 }
 
@@ -256,9 +256,9 @@ function ajustarLuminosidade(base: Oklch, dir: number, ok: (hex: string) => bool
 /* ---------- Marca automática ---------- */
 
 /* Distância (OKLab, 0 a 100) abaixo da qual a marca se confunde com a ação. */
-var DISTANCIA_MINIMA = 20;
+export var DISTANCIA_MINIMA = 20;
 
-function distancia(a: string, b: string): number {
+export function distancia(a: string, b: string): number {
     var x = oklch(a),
         y = oklch(b),
         rad = Math.PI / 180;

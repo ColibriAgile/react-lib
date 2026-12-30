@@ -98,6 +98,8 @@ export { conviteExpirado, InviteStatus, TEXTOS_SITUACAO_CONVITE_PADRAO } from '.
 export type { InviteStatusProps, TextosSituacaoConvite } from './InviteStatus';
 export { LanguageMenu } from './LanguageMenu';
 export type { IdiomaDoMenu, LanguageMenuProps } from './LanguageMenu';
+export { LogoPalette, TEXTOS_LOGO_PALETTE_PADRAO } from './LogoPalette';
+export type { LogoPaletteProps, TextosLogoPalette } from './LogoPalette';
 export { LoginScreen, TEXTOS_LOGIN_PADRAO } from './LoginScreen';
 export type { ApiLogin, LoginScreenProps, TextosLogin } from './LoginScreen';
 export { CentavosInput, CepInput, CnpjInput, OneTimeCodeInput, TelefoneInput, TimeInput } from './MaskedInputs';
@@ -110,6 +112,8 @@ export { Pairs, Panel, Section, Toolbar, ToolbarHint } from './Page';
 export type { PairsProps, PanelProps, SectionProps, ToolbarProps } from './Page';
 export { Pagination, TEXTOS_PAGINACAO_PADRAO, usePaginacaoPorCursor } from './Pagination';
 export type { PaginacaoPorCursor, PaginationProps, TextosPaginacao } from './Pagination';
+export { PaletteSuggestion, TEXTOS_PALETA_PADRAO } from './PaletteSuggestion';
+export type { PaletteSuggestionProps, TextosPaleta } from './PaletteSuggestion';
 export { PasswordInput } from './PasswordInput';
 export type { PasswordInputProps } from './PasswordInput';
 export { QrCode } from './QrCode';

@@ -949,3 +949,51 @@ textarea.cm-input {
     color: var(--cm-accent-ink);
     font-weight: 600;
 }
+
+/* PaletteSuggestion -------------------------------------------------------------------------------------------------
+ * As três cores sugeridas pela logo: amostra, nome e código lado a lado, e as ações embaixo. */
+.cr-paleta {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--cm-line);
+    border-radius: var(--cm-radius);
+}
+.cr-paleta__origem {
+    margin: 4px 0 0;
+    color: var(--cm-ink-2);
+    font-size: 13px;
+}
+.cr-paleta__cores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.cr-paleta__cores > li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.cr-paleta__amostra {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--cm-line);
+    border-radius: var(--cm-radius-sm);
+}
+.cr-paleta__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.cr-paleta-da-logo {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+}
+.cr-paleta-da-logo > .cr-paleta__origem:empty {
+    display: none;
+}
