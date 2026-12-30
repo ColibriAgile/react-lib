@@ -12,6 +12,7 @@ export interface TextosLogoPalette {
     lendo: string;
     falha: (causa: string) => string;
     aplicada: string;
+    naoAplicada: (causa: string) => string;
     paleta?: Partial<TextosPaleta>;
 }
 
@@ -20,13 +21,17 @@ export const TEXTOS_LOGO_PALETTE_PADRAO: TextosLogoPalette = {
     lendo: 'Lendo as cores da logo…',
     falha: (causa) => `Não foi possível sugerir as cores. ${causa} A logo continua gravada.`,
     aplicada: 'Cores da logo aplicadas.',
+    naoAplicada: (causa) => `Não foi possível aplicar as cores. ${causa}`,
 };
 
 export interface LogoPaletteProps {
     /** O endereço da logo gravada, na mesma origem da página; `null` sem logo. */
     logo: string | null;
-    /** O lojista aceitou: o produto grava ou põe no rascunho. */
-    aoUsar: (sementes: SementesEsquema) => void;
+    /**
+     * O lojista aceitou: o produto grava ou põe no rascunho. Devolva a promessa da gravação: o aviso de cores aplicadas
+     * espera por ela, e a rejeição mantém a sugestão aberta, com a causa.
+     */
+    aoUsar: (sementes: SementesEsquema) => void | Promise<void>;
     textos?: Partial<TextosLogoPalette>;
 }
 
@@ -45,6 +50,8 @@ export function LogoPalette({ logo, aoUsar, textos }: LogoPaletteProps) {
     const [resultado, setResultado] = useState<Resultado | null>(null);
     const botao = useRef<HTMLButtonElement>(null);
     const lendo = pedido !== null && resultado === null;
+    const [aplicando, setAplicando] = useState(false);
+    const ocupado = lendo || aplicando;
 
     function pedir(url: string | null) {
         setPedido(url ? { url } : null);
@@ -71,16 +78,32 @@ export function LogoPalette({ logo, aoUsar, textos }: LogoPaletteProps) {
     }, [pedido]);
 
     // O botão que tinha o foco some com a sugestão: o foco volta para o de sugerir.
-    function fechar(aviso?: string) {
+    function dispensar() {
         setPedido(null);
-        setResultado(aviso ? { aviso } : null);
+        setResultado(null);
         botao.current?.focus();
+    }
+
+    async function usar(sementes: SementesEsquema) {
+        const este = resultado;
+        // A logo pode ser trocada durante a gravação: o desfecho só vale para a sugestão que foi aceita.
+        const concluir = (novo: Resultado) => setResultado((atual) => (atual === este ? novo : atual));
+        setAplicando(true);
+        try {
+            await aoUsar(sementes);
+            concluir({ aviso: t.aplicada });
+        } catch (e) {
+            concluir({ ...este, aviso: t.naoAplicada(e instanceof Error ? e.message : '') });
+        } finally {
+            setAplicando(false);
+            botao.current?.focus();
+        }
     }
 
     if (!logo) return null;
     return (
         <div className="cr-paleta-da-logo">
-            <Button ref={botao} variante="secundario" aria-disabled={lendo} onClick={() => !lendo && pedir(logo)}>
+            <Button ref={botao} variante="secundario" aria-disabled={ocupado} onClick={() => !ocupado && pedir(logo)}>
                 {t.sugerir}
             </Button>
             <p role="status" className="cr-paleta__origem">
@@ -90,11 +113,9 @@ export function LogoPalette({ logo, aoUsar, textos }: LogoPaletteProps) {
                 <PaletteSuggestion
                     paleta={resultado.paleta}
                     textos={t.paleta}
-                    aoUsar={(sementes) => {
-                        aoUsar(sementes);
-                        fechar(t.aplicada);
-                    }}
-                    aoDispensar={() => fechar()}
+                    ocupado={aplicando}
+                    aoUsar={(sementes) => void usar(sementes)}
+                    aoDispensar={dispensar}
                 />
             ) : null}
         </div>

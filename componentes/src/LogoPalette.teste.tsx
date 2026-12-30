@@ -72,4 +72,21 @@ describe('LogoPalette', () => {
         await act(async () => soltar(paleta('#00ff00')));
         expect(screen.queryByText('#00ff00')).toBeNull();
     });
+
+    it('só diz que aplicou depois da gravação; a que falha mantém a sugestão, com a causa', async () => {
+        let falhar!: (e: Error) => void;
+        const aoUsar = vi.fn((): Promise<void> => new Promise((_, nao) => (falhar = nao)));
+        render(<LogoPalette logo="/a.webp" aoUsar={aoUsar} />);
+        await userEvent.click(sugerir());
+        const usar = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Usar estas cores' });
+        await userEvent.click(usar());
+        expect(usar().disabled).toBe(true);
+        expect(screen.queryByText(/aplica/)).toBeNull();
+        await act(async () => falhar(new Error('Sem conexão com o servidor.')));
+        expect(screen.getByText('Não foi possível aplicar as cores. Sem conexão com o servidor.')).toBeTruthy();
+        expect(usar().disabled).toBe(false);
+        aoUsar.mockResolvedValue(undefined);
+        await userEvent.click(usar());
+        expect(screen.getByRole('status').textContent).toBe('Cores da logo aplicadas.');
+    });
 });
