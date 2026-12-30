@@ -36,7 +36,8 @@ import { aplicarEsquema, derivarEsquema } from '@colibri/react-components/src/es
 - **`--ct-band` é a cor escolhida, tal qual**; a luminosidade só muda quando nem o texto claro nem o escuro têm 4,5:1 sobre ela. Para preenchimento pequeno, que precisa de 3:1 contra o fundo, use `--ct-brand`.
 - **Sucesso, alerta e perigo** (`--ct-success`, `--ct-warning`, `--ct-danger` e os `-soft` e `-line`) são fixos por modo e não seguem as sementes.
 - **Cores pela logo:** `sugerirPelaLogo(url)`, de `src/esquema/paleta-da-logo.ts`, lê a imagem no navegador e devolve as três sementes e a origem delas (`logo`, `uma-cor` ou `sem-cor`). É sugestão: mostre com o `LogoPalette` e grave só quando o lojista aceitar.
-- **Mudou o motor:** rode `node scripts/gerar-referencia-do-esquema.mjs` e commite a grade `esquema-referencia.json` junto. O teste daqui e a suíte do menu, que tem o mesmo motor em C#, ficam vermelhos se ela não acompanhar.
+- **Cores sorteadas:** `sortearTrio()`, de `src/esquema/trios-da-sorte.ts`, devolve um trio harmônico do catálogo `trios-da-sorte.json`, nunca o mesmo do sorteio anterior. Todos passam no motor sem ajuste no modo do próprio fundo; metade tem fundo claro e metade, escuro. É sugestão: mostre com o `LuckyPalette` e grave só quando o lojista aceitar.
+- **Mudou o motor:** rode `node scripts/gerar-trios-da-sorte.mjs` e commite o catálogo; rode também `node scripts/gerar-referencia-do-esquema.mjs` e commite a grade `esquema-referencia.json` junto. O teste daqui e a suíte do menu, que tem o mesmo motor em C#, ficam vermelhos se ela não acompanhar.
 
 ## Como a lib cresce
 
@@ -130,7 +131,8 @@ Regras do pacote (ver também o `AGENTS.md` do lib):
 | `Tags`, `TagFilter`     | `.cm-tags`, `.cm-tag-filter`                 | Etiquetas juntas; filtro da lista no cabeçalho da seção, com a contagem no texto             |
 | `Notice`                | `.cm-notice`                                 | Faixa de estado (ex.: "Aberta agora, fecha às 23:30"); `bloco` ocupa a largura toda          |
 | `LogoPalette` | `.cr-paleta-da-logo` | O botão de sugerir cores pela logo gravada, a leitura, a falha e o `PaletteSuggestion`; sugere sozinho quando a logo muda |
-| `PaletteSuggestion` | `.cr-paleta` | As três cores sugeridas pela logo, com nome e código, e os botões de usar e dispensar |
+| `LuckyPalette` | `.cr-paleta-da-logo` | O botão «Estou com sorte»: sorteia um trio do catálogo, mostra no `PaletteSuggestion` e espera a gravação |
+| `PaletteSuggestion` | `.cr-paleta` | As três cores sugeridas, pela logo ou pelo sorteio, com nome e código, e os botões de usar e dispensar |
 | `Alert`                 | `.cm-alert`                                  | Erro bloqueante, com a causa e o próximo passo                                               |
 | `EmptyState`, `Loading` | `.cm-empty`, `.cm-spin`                      | Lista vazia e carregamento                                                                   |
 | `Field`                 | `.cm-field`                                  | Rótulo, dica e erro ligados ao controle (`id`, `aria-describedby`, `aria-invalid`)           |

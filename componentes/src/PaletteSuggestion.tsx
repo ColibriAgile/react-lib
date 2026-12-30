@@ -4,7 +4,7 @@ import { useId } from 'react';
 
 import { Button } from './Button';
 import type { SementesEsquema } from './esquema/colibri-esquema';
-import type { OrigemDaPaleta, PaletaDaLogo } from './esquema/paleta-da-logo';
+import type { OrigemDaPaleta } from './esquema/paleta-da-logo';
 
 export interface TextosPaleta {
     titulo: string;
@@ -32,7 +32,10 @@ export const TEXTOS_PALETA_PADRAO: TextosPaleta = {
 const ORDEM = ['ambiente', 'marca', 'acao'] as const;
 
 export interface PaletteSuggestionProps {
-    paleta: PaletaDaLogo;
+    /** As três cores e, quando vêm da logo, a origem delas, que escolhe a frase. */
+    paleta: { sementes: SementesEsquema; origem?: OrigemDaPaleta };
+    /** A frase abaixo do título, no lugar da frase da origem: use quando as cores não vêm da logo. */
+    explicacao?: string;
     aoUsar: (sementes: SementesEsquema) => void;
     aoDispensar: () => void;
     /** Impede os dois botões enquanto o produto grava. */
@@ -41,17 +44,24 @@ export interface PaletteSuggestionProps {
 }
 
 /**
- * O trio de cores sugerido pela logo (`sugerirPelaLogo`), com o nome e o código de cada cor. Só mostra e avisa: quem
- * grava é o produto, em `aoUsar`.
+ * Um trio de cores sugerido, pela logo (`sugerirPelaLogo`) ou pelo sorteio (`sortearTrio`), com o nome e o código de
+ * cada cor. Só mostra e avisa: quem grava é o produto, em `aoUsar`.
  */
-export function PaletteSuggestion({ paleta, aoUsar, aoDispensar, ocupado = false, textos }: PaletteSuggestionProps) {
+export function PaletteSuggestion({
+    paleta,
+    explicacao,
+    aoUsar,
+    aoDispensar,
+    ocupado = false,
+    textos,
+}: PaletteSuggestionProps) {
     const t = { ...TEXTOS_PALETA_PADRAO, ...textos };
     const titulo = useId();
     return (
         <section className="cr-paleta" aria-labelledby={titulo}>
             <div role="status">
                 <strong id={titulo}>{t.titulo}</strong>
-                <p className="cr-paleta__origem">{t.origem[paleta.origem]}</p>
+                <p className="cr-paleta__origem">{explicacao ?? (paleta.origem && t.origem[paleta.origem])}</p>
             </div>
             <ul className="cr-paleta__cores">
                 {ORDEM.map((cor) => (

@@ -102,6 +102,8 @@ export { LogoPalette, TEXTOS_LOGO_PALETTE_PADRAO } from './LogoPalette';
 export type { LogoPaletteProps, TextosLogoPalette } from './LogoPalette';
 export { LoginScreen, TEXTOS_LOGIN_PADRAO } from './LoginScreen';
 export type { ApiLogin, LoginScreenProps, TextosLogin } from './LoginScreen';
+export { LuckyPalette, TEXTOS_LUCKY_PALETTE_PADRAO } from './LuckyPalette';
+export type { LuckyPaletteProps, TextosLuckyPalette } from './LuckyPalette';
 export { CentavosInput, CepInput, CnpjInput, OneTimeCodeInput, TelefoneInput, TimeInput } from './MaskedInputs';
 export type { CentavosInputProps, MaskedInputProps, OneTimeCodeInputProps } from './MaskedInputs';
 export { Alert, Notice } from './Notice';
