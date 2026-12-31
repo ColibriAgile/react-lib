@@ -76,6 +76,15 @@ describe('sortearTrio', () => {
         }
     });
 
+    it('com o aleatório de verdade, muitos sorteios seguidos nunca repetem o anterior', () => {
+        let anterior = sortearTrio();
+        for (let i = 0; i < 10_000; i++) {
+            const trio = sortearTrio();
+            if (!trio || trio === anterior) expect.fail(`o sorteio ${i} repetiu ou saiu do catálogo`);
+            anterior = trio;
+        }
+    });
+
     it('todo trio do catálogo pode sair', () => {
         const vistos = new Set<TrioDaSorte>();
         const total = TRIOS_DA_SORTE.length;
