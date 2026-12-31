@@ -21,6 +21,7 @@
     ".": "./src/index.ts",
     "./src/esquema/colibri-esquema.ts": "./src/esquema/colibri-esquema.ts",
     "./src/esquema/paleta-da-logo.ts": "./src/esquema/paleta-da-logo.ts",
+    "./src/esquema/trios-da-sorte.ts": "./src/esquema/trios-da-sorte.ts",
     "./colibri-ui/*": "./colibri-ui/*",
     "./react-components.css": "./react-components.css"
   },
